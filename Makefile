@@ -6,7 +6,7 @@ nw = $(shell which noweb)
 
 all: main $(SUBDIRS)
 
-.PHONY: all clean $(SUBDIRS) test test_db
+.PHONY: all clean $(SUBDIRS) test test_db doc
 
 main: main.go
 	go build -ldflags "-X github.com/evolbioinf/never/util.version=$(version) -X github.com/evolbioinf/never/util.date=$(date)" main.go && \

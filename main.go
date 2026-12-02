@@ -627,7 +627,11 @@ func ioHandling() (
 	oFlag := flag.String("o", "http://localhost", "host address")
 	lFlag := flag.String("l", "logs/", "directory for log storage")
 	vvFlag := flag.String("V", "vitax/", "directory containing vitax files")
-	ppFlag := flag.String("P", "prog/", "directory containing neighbors programs")
+	ppFlag := flag.String(
+		"P",
+		"prog/",
+		"directory containing neighbors programs",
+	)
 	pFlag := flag.Int("p", 8080, "port")
 	rFlag := flag.Bool("no-rate-limit", false, "Turn of rate limiting")
 	vFlag := flag.Bool("v", false, "print progam info")
@@ -711,7 +715,12 @@ func freeLimiters(
 var activeUrls = make(map[string]int)
 var activeUrlsMu sync.Mutex
 
-func printLimiterUsage(path string, add bool, generalLimiter *Limiter, userLimiters *SyncMap) {
+func printLimiterUsage(
+	path string,
+	add bool,
+	generalLimiter *Limiter,
+	userLimiters *SyncMap,
+) {
 	const liveDebug = false
 	activeUrlsMu.Lock()
 	if add {

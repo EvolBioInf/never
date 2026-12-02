@@ -17,6 +17,20 @@ doc/never.tex
 doc/testNever.tex
 doc/util.tex
 doc/version.txt
+doc/api.tex
+doc/docs.tex
+doc/main.tex
+doc/testApi.tex
+
+databases/neidb
+databases/test.db
+logs/
+main
+prog/
+
+testing/testdb
+
+vitax/
 
 fetch/fetch
 fetch/inspectRes.sh

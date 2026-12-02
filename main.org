@@ -148,7 +148,11 @@ import (
   oFlag := flag.String("o", "http://localhost", "host address")
   lFlag := flag.String("l", "logs/", "directory for log storage")
   vvFlag := flag.String("V", "vitax/", "directory containing vitax files")
-  ppFlag := flag.String("P", "prog/", "directory containing neighbors programs")
+  ppFlag := flag.String(
+    "P",
+    "prog/",
+    "directory containing neighbors programs",
+  )
   pFlag := flag.Int("p", 8080, "port")
   rFlag := flag.Bool("no-rate-limit", false, "Turn of rate limiting")
   vFlag := flag.Bool("v", false, "print progam info")
@@ -1030,7 +1034,7 @@ import (
 #+end_src
 
 #+begin_export latex
-  Now to pop the requests from the queue, we need to make a big dtour, and 
+  Now to pop the requests from the queue, we need to make a big dtour, and
   begin by actually implementing the queue. This starts off with two structs.
   One for a queue entry and one for the queue itself. The queue is going to
   wrap a slice of http readers and writers, which are considered the entries. A
@@ -1203,10 +1207,10 @@ import (
 
 #+begin_export latex
   One last thing is necessary for the queue's completion, which is a regular
-  clearing of requests. A request should not stay within the queue for more 
-  than 45 seconds. So every 45 seconds we check the entries' timestamps, and 
-  send a 429 limit response, stating that the server is not accepting the 
-  request. As we need to send responses to the removed requests, we need to 
+  clearing of requests. A request should not stay within the queue for more
+  than 45 seconds. So every 45 seconds we check the entries' timestamps, and
+  send a 429 limit response, stating that the server is not accepting the
+  request. As we need to send responses to the removed requests, we need to
   partition the queue, rather than just delete old entries. So sadly we can't
   use the \ty{slices.DeleteFunc}, but need to create our own. This is done by a
   simple iteration and sorting into two different slices.
@@ -1345,10 +1349,10 @@ import (
 #+end_src
 
 #+begin_export latex
-  We also add a function for debugging purposes, showing which endpoints are 
-  currently being requested at which rate. For this we need to lock the 
+  We also add a function for debugging purposes, showing which endpoints are
+  currently being requested at which rate. For this we need to lock the
   limiter, and endpoints to a map when requested. We increment on new requests
-  and decrement when one is done. Printing to a cleared terminal provides a 
+  and decrement when one is done. Printing to a cleared terminal provides a
   nice representation of the current state. The activeUrls themselves are prone
   concurrent writes and reads as well. We again use a mutex.
 #+end_export
@@ -1356,7 +1360,12 @@ import (
 #+begin_src go <<Functions, Pr. \ref{pr:main}>>=
   var activeUrls = make(map[string]int)
   var activeUrlsMu sync.Mutex
-  func printLimiterUsage(path string, add bool, generalLimiter *Limiter, userLimiters *SyncMap) {
+  func printLimiterUsage(
+    path string,
+    add bool,
+    generalLimiter *Limiter,
+    userLimiters *SyncMap,
+  ) {
     const liveDebug = false
     activeUrlsMu.Lock()
     if add {

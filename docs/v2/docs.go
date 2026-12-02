@@ -241,10 +241,16 @@ func retrieveData(local bool, port int) Content {
 				Description: operation.Description,
 				Tags:        operation.Tags,
 			}
-			newOperation.PathParameters = append(newOperation.PathParameters, pathParams...)
+			newOperation.PathParameters = append(
+				newOperation.PathParameters,
+				pathParams...,
+			)
 
 			queryParams := extractParameters(operation.Parameters)
-			newOperation.QueryParameters = append(newOperation.QueryParameters, queryParams...)
+			newOperation.QueryParameters = append(
+				newOperation.QueryParameters,
+				queryParams...,
+			)
 
 			rb := operation.RequestBody
 			if rb != nil && rb.Content != nil {

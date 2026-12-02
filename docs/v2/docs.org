@@ -502,11 +502,11 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
 #+end_src
 
 #+begin_export latex
-  There is basic data that describes the parameter,
-  opposed to the examples or the actual schema we'll need to display.
-  This data is the parameter's type, as in whether it's a query or path parameter,
-  the parameter's name and its description. Checking if the parameter is required
-  and whether to explode it are also trivial.
+  There is basic data that describes the parameter, opposed to the examples or
+  the actual schema we'll need to display. This data is the parameter's type,
+  as in whether it's a query or path parameter, the parameter's name and its
+  description. Checking if the parameter is required and whether to explode it
+  are also trivial.
 #+end_export
 
 #+begin_src go <<Retrieve basic parameter info, Pa. \ref{pa:docs}>>=
@@ -527,13 +527,14 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
 
 #+begin_export latex
   Now extracting the schema we want to display later on is a bit more tricky.
-  Schemas may be arbitrarily complex in theory, which makes parsing a little complex.
-  We will encounter this problem later on, right we can simplify our problem. Right now
-  we are working with url parameters. There schemas are quite shallow. Their datatype is
-  either a primitive like an integer, string or boolean, or an arry composed of primitives.
-  So in order to extract the parameter's schema we decide whether we are looking at an
-  array or a primitive and handle those individually. But first we need to get the
-  schema into a datastructure one can actually work with.
+  Schemas may be arbitrarily complex in theory, which makes parsing a little
+  complex. We will encounter this problem later on, right we can simplify our
+  problem. Right now we are working with url parameters. There schemas are
+  quite shallow. Their datatype is either a primitive like an integer, string
+  or boolean, or an arry composed of primitives. So in order to extract the
+  parameter's schema we decide whether we are looking at an array or a
+  primitive and handle those individually. But first we need to get the schema
+  into a datastructure one can actually work with.
 #+end_export
 
 #+begin_src go <<Extract parameter schema, Pa. \ref{pa:docs}>>=
@@ -547,14 +548,15 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
 #+end_src
 
 #+begin_export latex
-  The underlying type of an array is for some reason deeply nested
-  within this schema structure. Honestly I don't quite get what they are trying
-  to do. No matter their ideas, I've found the value I'm looking for within
-  the \ty{items} property under \ty{schema.Items.A.Schema().Type} using the debugger.
-  This \ty{yaml.Node} structure is immensely complicated and as of now I don't know why.
-  Sadly I could not find a propper documentation either. Well for further interactions
-  with this we will rework the representation into something manageable. As for now we need
-  to check whether this subnode \ty{A} exists and query it for its value.
+  The underlying type of an array is for some reason deeply nested within this
+  schema structure. Honestly I don't quite get what they are trying to do. No
+  matter their ideas, I've found the value I'm looking for within the
+  \ty{items} property under \ty{schema.Items.A.Schema().Type} using the
+  debugger. This \ty{yaml.Node} structure is immensely complicated and as of
+  now I don't know why. Sadly I could not find a propper documentation either.
+  Well for further interactions with this we will rework the representation
+  into something manageable. As for now we need to check whether this subnode
+  \ty{A} exists and query it for its value.
 #+end_export
 
 #+begin_src go <<Handle array parameter schema, Pa. \ref{pa:docs}>>=
@@ -573,15 +575,16 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
 #+end_export
 
 #+begin_export latex
-  Some parameters have extra information like default values or minima and maxima.
-  These are stored inside the schema.
-  In order not to crowd the parameter struct with properties that are rarely used, we store
-  the extra information inside a single string. This string made up of key value pairs, e.g.
-  if there is a minimum, it includes "Minimum: value".
-  As stated above the extra information might include a minimum, a maximum and a default value.
-  Most of our parameters don't specify any of those. None specify more the these three properties.
-  The minimum and maximum properties are typed as floats, but we don't use floats in the specification.
-  We convert them to integers to prevent confusion.
+  Some parameters have extra information like default values or minima and
+  maxima. These are stored inside the schema. In order not to crowd the
+  parameter struct with properties that are rarely used, we store the extra
+  information inside a single string. This string made up of key value pairs,
+  e.g. if there is a minimum, it includes "Minimum: value". As stated above the
+  extra information might include a minimum, a maximum and a default value.
+  Most of our parameters don't specify any of those. None specify more the
+  these three properties. The minimum and maximum properties are typed as
+  floats, but we don't use floats in the specification. We convert them to
+  integers to prevent confusion.
 #+end_export
 
 #+begin_src go <<Get extra information, Pa. \ref{pa:docs}>>=
@@ -618,12 +621,10 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
 #+end_src
 
 #+begin_export latex
-  Parsing the operation is a four step process.
-  First we set the basic data like summary and the HTTP verb.
-  Then we parse the operation specific parameters and append the
-  path level parameters.
-  Using these parameters including their default and example value
-  we construct an example query.
+  Parsing the operation is a four step process. First we set the basic data
+  like summary and the HTTP verb. Then we parse the operation specific
+  parameters and append the path level parameters. Using these parameters
+  including their default and example value we construct an example query.
   Lastly we parse the responses.
 #+end_export
 
@@ -634,10 +635,16 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
 			Description: operation.Description,
       Tags:        operation.Tags,
     }
-	  newOperation.PathParameters = append(newOperation.PathParameters, pathParams...)
+	  newOperation.PathParameters = append(
+      newOperation.PathParameters,
+      pathParams...,
+    )
 
 	  queryParams := extractParameters(operation.Parameters)
-	  newOperation.QueryParameters = append(newOperation.QueryParameters, queryParams...)
+	  newOperation.QueryParameters = append(
+      newOperation.QueryParameters,
+      queryParams...,
+    )
 
     //<<Parse request body, Pa. \ref{pa:docs}>>
     //<<Construct example, Pa. \ref{pa:docs}>>
@@ -665,10 +672,10 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
 #+end_src
 
 #+begin_export latex
-  The example is made up of all the parameters that are defined for the operation
-  and provide an example field. We need to differentiate between path parameters
-  and query parameters, as path parameters replace the placeholder within the
-  url and query parameters are simply appended to it.
+  The example is made up of all the parameters that are defined for the
+  operation and provide an example field. We need to differentiate between path
+  parameters and query parameters, as path parameters replace the placeholder
+  within the url and query parameters are simply appended to it.
 #+end_export
 
 #+begin_src go <<Construct example, Pa. \ref{pa:docs}>>=
@@ -712,10 +719,9 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
   any query parameters, that have examples we append a question mark. We then
   iterate over the parameters, if they have an example value we append their
   name followed by '=' and the example value. The discriminator is defined as
-  '&'. Array parameters might have an explode option. The explode options
-  says that instead of passing array items in one comma separated string, we
-  need to pass them as separate arguments, each prefixed by the parameters
-  name.
+  '&'. Array parameters might have an explode option. The explode options says
+  that instead of passing array items in one comma separated string, we need to
+  pass them as separate arguments, each prefixed by the parameters name.
 #+end_export
 
 #+begin_src go <<Append query parameters, Pa. \ref{pa:docs}>>=
@@ -803,8 +809,8 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
   response code may store multiple response contents, meaning we need to
   iterate over the provided map. This is also the only step were the acceptable
   content types are defined. Mime types/ content types of 200 (OK) responses
-  indicate that this server accepts requests asking for these content types.
-  We want to document them, which means we add them to the operations list of
+  indicate that this server accepts requests asking for these content types. We
+  want to document them, which means we add them to the operations list of
   \ty{AcceptHeaders}.
 #+end_export
 
@@ -849,12 +855,12 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
 
 #+begin_export latex
   To get this schema in a more manageable representation, we are going to
-  unwrap it. My idea of unwrapping an object consists of two steps:
-  The first one is to use the yaml representation to create a json string,
-  essentially marshalling it. The second step is unmarshalling it, to get a
-  json object. I use this marshal and unmarshal strategy to get the json out of
-  the libraries \ty{yaml.Node} format. It might be possible to do all of this
-  in one go, but I don't see how, given the example's node structure.
+  unwrap it. My idea of unwrapping an object consists of two steps: The first
+  one is to use the yaml representation to create a json string, essentially
+  marshalling it. The second step is unmarshalling it, to get a json object. I
+  use this marshal and unmarshal strategy to get the json out of the libraries
+  \ty{yaml.Node} format. It might be possible to do all of this in one go, but
+  I don't see how, given the example's node structure.
 #+end_export
 
 #+begin_src go <<Change schema representation, Pa. \ref{pa:docs}>>=

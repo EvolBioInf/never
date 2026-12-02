@@ -1,13 +1,14 @@
 text = neverDoc
-SRC1 = fetch.tex never.tex testNever.tex util.tex
-SRC2 = header.tex intro.tex neverDoc.tex ../never/index.tex
+SRC1 = fetch.tex main.tex api.tex testApi.tex docs.tex never.tex testNever.tex util.tex
+SRC2 = header.tex intro.tex neverDoc.tex ../api/v1/never/index.tex
+vpath %.org ../ ../fetch/ ../api/v2/ ../api/v1/never/ ../api/v1/never/testing $(wildcard ../docs/*/) ../util/
 
 date = $(shell git log | grep -m 1 Date | sed -r 's/Date: +[A-Z][a-z]+ ([A-Z][a-z]+) ([0-9]+) [^ ]+ ([0-9]+) .+/\2_\1_\3/')
 version = $(shell git describe)
 
 all: $(text).pdf $(SRC1) $(SRC2)
-%.tex:	../*/%.org
-	bash ../../../scripts/org2nw $< | awk -f ../../../scripts/preWeave.awk | noweave -n -x | sed 's/_test/\\_test/g' > $@
+%.tex:	%.org
+	bash ../scripts/org2nw $< | awk -f ../scripts/preWeave.awk | noweave -n -x | sed 's/_test/\\_test/g' > $@
 $(text).pdf: $(text).tex $(SRC1) $(SRC2)
 	echo $(date) | tr '_' ' ' > date.txt
 	echo $(version) | tr '-' ' ' | awk '{printf "%s", $$1; if ($$2) printf "-%s", $$2; printf "\n"}' > version.txt

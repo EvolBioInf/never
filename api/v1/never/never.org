@@ -369,7 +369,7 @@ line. The body consists of a title, a description, and a table of the
 services accessible via the server. Each row in that table consists of
 a number, a name, and an example query presented as a hyperlink.
 \begin{figure}
-  \input{../never/index}
+  \input{../api/v1/never/index.tex}
 \caption{Sketch of the index page of \ty{never}.}\label{fig:idx}
 \end{figure}
 #+end_export
