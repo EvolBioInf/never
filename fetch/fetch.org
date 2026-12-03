@@ -183,7 +183,7 @@ At this point we have established whether or not \ty{fetch} is
 working. But just for good measure, let's also query the other 14
 services provided by \ty{never} at the time of writing. We can
 classify these services by query, which may consist of a single taxon
-ID, multiple taxon IDs, a single name, or multiple genome accessions.
+ID, multiple taxon-IDs, a single name, or multiple genome accessions.
 #+end_export
 #+begin_src go <<Construct tests, Pr. \ref{pr:fet}>>=
   //<<Query single taxid, Pr. \ref{pr:fet}>>
@@ -199,7 +199,7 @@ pairs of keys and values separated by ampersands, for example,
 \end{verbatim}
 The five services \ty{children}, \ty{num\_genomes},
 \ty{num\_genomes\_rec}, \ty{parent}, and \ty{subtree} each query a
-single taxon ID. Our query is the taxon ID of \emph{Homo sapiens},
+single taxon-ID. Our query is the taxon-ID of \emph{Homo sapiens},
 9606, which is passed as the value of key \ty{t}. The extended URLs we
 need for testing follow the pattern
 \begin{verbatim}
@@ -269,7 +269,7 @@ We test the service \ty{subtree}.
 We set the query to the three taxa, 9606 for \emph{Homo sapiens} as
 before, 741158 for human subspecies Denisova, and 63221 for human
 subspecies neanderthalensis. Then we test the first three of six
-services that take multiple taxon IDs as arguments, \ty{accessions},
+services that take multiple taxon-IDs as arguments, \ty{accessions},
 \ty{mrca}, \ty{names}. For the service \ty{path} we require two taxon
 IDs on a lineage, for which we use humans as before and mammals,
 40674. With these two taxa we test not only \ty{path} but also

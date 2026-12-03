@@ -2,13 +2,12 @@ package apiv2
 
 import (
 	"fmt"
+	util "github.com/evolbioinf/never/util"
 	"os"
 	"os/exec"
 	"strconv"
 	"strings"
 	"testing"
-
-	util "github.com/evolbioinf/never/util"
 )
 
 type ExTest struct {
@@ -151,11 +150,11 @@ func TestApi(t *testing.T) {
 	u = fmt.Sprintf(tmpl, url, service, "?db=small&start_id=8407&end_id=8292&plain_data=true")
 	exTest = ExTest{t: exec.Command(prog, u), r: 50}
 	exTests = append(exTests, exTest)
-	service = "program"
+	service = "programs"
 	u = fmt.Sprintf(tmpl, url, service, "")
 	exTest = ExTest{t: exec.Command(prog, u), r: 15}
 	exTests = append(exTests, exTest)
-	service = "program/ants"
+	service = "programs/ants"
 	u = fmt.Sprintf(tmpl, url, service, "?options=56312")
 	exTest = ExTest{t: exec.Command(prog, u), r: 16}
 	exTests = append(exTests, exTest)
@@ -186,11 +185,11 @@ func TestApi(t *testing.T) {
 	u = fmt.Sprintf(tmpl, url, service, "?options=8407&extra=--D")
 	exTest = ExTest{t: exec.Command(prog, u), r: 53}
 	exTests = append(exTests, exTest)
-	service = "program/dree"
+	service = "programs/dree"
 	u = fmt.Sprintf(tmpl, url, service, "?options=-n&options=3073808")
 	exTest = ExTest{t: exec.Command(prog, u), r: 17}
 	exTests = append(exTests, exTest)
-	service = "program/fintac"
+	service = "programs/fintac"
 	fu := fmt.Sprintf(tmpl, url, service, "")
 	e1, err := os.Open("testing/eco7k.nwk")
 	util.Check(err)
@@ -249,7 +248,7 @@ func TestApi(t *testing.T) {
 	},
 		r: 31}
 	libTests = append(libTests, libTest)
-	service = "program/neighbors"
+	service = "programs/neighbors"
 	nu := fmt.Sprintf(tmpl, url, service, "")
 	libTest = LibTest{t: func() string {
 		return util.SendGetRequest(
@@ -331,7 +330,7 @@ func TestApi(t *testing.T) {
 	},
 		r: 24}
 	libTests = append(libTests, libTest)
-	service = "program/ranks"
+	service = "programs/ranks"
 	ru := fmt.Sprintf(tmpl, url, service, "")
 	libTest = LibTest{t: func() string {
 		return util.SendGetRequest(
@@ -388,7 +387,7 @@ func TestApi(t *testing.T) {
 	},
 		r: 20}
 	libTests = append(libTests, libTest)
-	service = "program/taxi"
+	service = "programs/taxi"
 	tu := fmt.Sprintf(tmpl, url, service, "")
 	libTest = LibTest{t: func() string {
 		return util.SendGetRequest(

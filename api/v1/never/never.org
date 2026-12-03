@@ -671,7 +671,7 @@ of our web site.
 \subsection{\ty{taxi}}
 The service \ty{taxi} takes as input the name of a taxon, a matching
 mode, a page number, and a page size. It writes as response for each
-matching taxon the taxon ID, its parent's taxon ID, its scientific
+matching taxon the taxon-ID, its parent's taxon-ID, its scientific
 name, and its common name. To store these four items, we declare the
 \ty{struct} \ty{Taxon}.
 #+end_export
@@ -720,7 +720,7 @@ cards.
 The taxi query requires limit and offset as integers instead of the
 given page and page size as strings. So we calculate these two
 quantities before we execute the query in two phases. First, we get
-the matching taxon IDs. Then we iterate over the taxon IDs and for
+the matching taxon-IDs. Then we iterate over the taxon-IDs and for
 each one construct the taxon output and store it in our slice of
 taxa.
 #+end_export
@@ -841,9 +841,9 @@ getting a second page of hits containing no more than 10 results.
 #+end_src
 #+begin_export latex
 \subsection{\ty{accessions}}
-The service \ty{accessions} takes as argument one or more taxon IDs
+The service \ty{accessions} takes as argument one or more taxon-IDs
 and returns the genome accessions in the clades rooted on them,
-indexed by taxon ID. We store individual accessions in the type
+indexed by taxon-ID. We store individual accessions in the type
 \ty{Accession}, which wraps an accession and an assembly level.
 #+end_export
 #+begin_src go <<Types, Pa. \ref{pa:nev}>>=
@@ -854,7 +854,7 @@ indexed by taxon ID. We store individual accessions in the type
 #+end_src
 #+begin_export latex
 The output of our service is a slice of type \ty{Accessions}, which
-consists of a taxon ID and a slice of the accessions that belong to
+consists of a taxon-ID and a slice of the accessions that belong to
 it.
 #+end_export
 #+begin_src go <<Types, Pa. \ref{pa:nev}>>=
@@ -991,7 +991,7 @@ We also add \ty{accessions} to our list of services. We use
 \emph{Mesorhizobiom ciceri biovar biserrulae} (taxid 278148) as
 example, because it is small and illustrates the recursive nature of
 \ty{accessions}. We also add the closely related \emph{Mesorhizobiom
-ciceri ca181} (taxid 602633) to illustrate that more than one taxon ID
+ciceri ca181} (taxid 602633) to illustrate that more than one taxon-ID
 can be submitted.
 #+end_export
 #+begin_src go <<Add services, Pa. \ref{pa:nev}>>=
@@ -1002,7 +1002,7 @@ can be submitted.
 #+end_src
 #+begin_export latex
 \subsection{\ty{names}}
-The service \ty{names} takes a as argument a list of taxon IDs and
+The service \ty{names} takes a as argument a list of taxon-IDs and
 returns their scientific and common names. We store its output in the struct
 \ty{Name}, which wraps a taxid/name pair.
 #+end_export
@@ -1015,7 +1015,7 @@ returns their scientific and common names. We store its output in the struct
 #+end_src
 #+begin_export latex
 The query is implemented in the service \ty{names}. Inside \ty{names},
-we iterate over the taxon IDs and find their names before we print the
+we iterate over the taxon-IDs and find their names before we print the
 output.
 #+end_export
 #+begin_src go <<Functions, Pa. \ref{pa:nev}>>=
@@ -1059,7 +1059,7 @@ We also add \ty{names} to our list of services.
 #+end_src
 #+begin_export latex
 \subsection{\ty{ranks}}
-The service \ty{ranks} takes as argument a list of taxon IDs and
+The service \ty{ranks} takes as argument a list of taxon-IDs and
 returns their ranks. We store the output in a slice with elements of
 type \ty{Rank}, which wraps a taxid/rank pair.
 #+end_export
@@ -1070,7 +1070,7 @@ type \ty{Rank}, which wraps a taxid/rank pair.
   }
 #+end_src
 #+begin_export latex
-In the function \ty{ranks} we get the taxon IDs, query and store the
+In the function \ty{ranks} we get the taxon-IDs, query and store the
 corresponding ranks, and print the output.
 #+end_export
 #+begin_src go <<Functions, Pa. \ref{pa:nev}>>=
@@ -1106,9 +1106,9 @@ We also add \ty{ranks} to our list of services.
 #+end_src
 #+begin_export latex
 \subsection{\ty{parent}}
-The service \ty{parent} takes as argument a taxon ID and returns the
-parent's taxon ID. We store its output in a \ty{struct} that wraps a
-single taxon ID, or taxid.
+The service \ty{parent} takes as argument a taxon-ID and returns the
+parent's taxon-ID. We store its output in a \ty{struct} that wraps a
+single taxon-ID, or taxid.
 #+end_export
 #+begin_src go <<Types, Pa. \ref{pa:nev}>>=
   type Taxid struct {
@@ -1116,7 +1116,7 @@ single taxon ID, or taxid.
   }
 #+end_src
 #+begin_export latex
-In the function \ty{parent} we get the taxon ID, look up the parent,
+In the function \ty{parent} we get the taxon-ID, look up the parent,
 and print the output. If we cannot find a parent, we return zero as
 parent.
 #+end_export
@@ -1133,8 +1133,8 @@ parent.
   }
 #+end_src
 #+begin_export latex
-We get the taxon ID through a call to the function \ty{getTaxa}. If
-\ty{getTaxa} returns no taxa, we set the taxon ID to the non-existent
+We get the taxon-ID through a call to the function \ty{getTaxa}. If
+\ty{getTaxa} returns no taxa, we set the taxon-ID to the non-existent
 taxid zero.
 #+end_export
 #+begin_src go <<Get taxid, Pa. \ref{pa:nev}>>=
@@ -1162,9 +1162,9 @@ We also add \ty{parent} to our list of services.
 #+end_src
 #+begin_export latex
 \subsection{\ty{children}}
-The service \ty{children} takes as argument a taxon ID and returns its
-children as a slice of their taxon IDs. A child is stored in a
-structure that holds its taxon ID and its name.
+The service \ty{children} takes as argument a taxon-ID and returns its
+children as a slice of their taxon-IDs. A child is stored in a
+structure that holds its taxon-ID and its name.
 #+end_export
 #+begin_src go <<Types, Pa. \ref{pa:nev}>>=
   type Child struct {
@@ -1175,7 +1175,7 @@ structure that holds its taxon ID and its name.
 #+end_src
 #+begin_export latex
 We implement the service \ty{children} in the function \ty{children},
-where we get the taxon ID and the corresponding children. Then we
+where we get the taxon-ID and the corresponding children. Then we
 iterate over the children and construct the output object for each
 one, before we print the output.
 #+end_export
@@ -1193,7 +1193,7 @@ one, before we print the output.
   }
 #+end_src
 #+begin_export latex
-We construct the child from its taxon ID and its names.
+We construct the child from its taxon-ID and its names.
 #+end_export
 #+begin_src go <<Construct child, Pa. \ref{pa:nev}>>=
   name, err := neidb.Name(child)
@@ -1222,9 +1222,9 @@ We also add \ty{children} to our list of services.
 #+begin_export latex
 \subsection{\ty{subtree}}
 The service \ty{subtree} returns all taxa in a subtree, including the
-root. In the function \ty{subtree} we get the taxon ID, get and store
+root. In the function \ty{subtree} we get the taxon-ID, get and store
 the corresponding subtree, and print the output. A subtree consists of
-nodes, which are structs to hold a taxon ID, its name, its common
+nodes, which are structs to hold a taxon-ID, its name, its common
 name, and the parent ID.
 #+end_export
 #+begin_src go <<Types, Pa. \ref{pa:nev}>>=
@@ -1317,10 +1317,10 @@ We also add \ty{subtree} to our list of services.
 #+begin_export latex
 \subsection{\ty{Taxids}}
 The function \ty{Taxids} takes as argument a taxon name and returns
-the corresponding taxon IDs. We implement the query in the function
+the corresponding taxon-IDs. We implement the query in the function
 \ty{taxids} where we get the taxon name. If that is the empty string,
 it matches every name, which creates a large and meaningless result
-set. So we only store the taxon IDs if the name is not the empty
+set. So we only store the taxon-IDs if the name is not the empty
 string. Then we print the output.
 #+end_export
 #+begin_src go <<Functions, Pa. \ref{pa:nev}>>=
@@ -1335,7 +1335,7 @@ string. Then we print the output.
   }
 #+end_src
 #+begin_export latex
-We get the taxon IDs from the database and store them.
+We get the taxon-IDs from the database and store them.
 #+end_export
 #+begin_src go <<Store taxids, Pa. \ref{pa:nev}>>=
   taxids, err := neidb.CommonTaxids(name, -1, 0)
@@ -1364,9 +1364,9 @@ We also add \ty{taxids} to the list of services.
 
 #+begin_export latex
 \subsection{\ty{mrca}}
-The service \ty{mrca} taks as argument a slice of taxon IDs and
+The service \ty{mrca} taks as argument a slice of taxon-IDs and
 returns their most recent comon ancestor. We implement the service in
-the function \ty{mrca}, where we get the taxon IDs, caluclate their
+the function \ty{mrca}, where we get the taxon-IDs, caluclate their
 most recent common ancestor, and print the output. If there is no most
 recent common ancestor, we return taxid 0.
 #+end_export
@@ -1461,7 +1461,7 @@ We also add \ty{levels} to our list of services.
 #+end_src
 #+begin_export latex
 \subsection{\ty{num\_genomes}}
-The service \ty{num\_genomes} takes a taxon ID and returns the number
+The service \ty{num\_genomes} takes a taxon-ID and returns the number
 of genomes across all assembly levels. We store the genome counts in a
 slice of type \ty{GenomeCount}, which holds the count for a given
 level.
@@ -1473,7 +1473,7 @@ level.
   }
 #+end_src
 #+begin_export latex
-In the function \ty{num\_genomes} we get the taxon ID, get its
+In the function \ty{num\_genomes} we get the taxon-ID, get its
 raw genome counts, and print the output.
 #+end_export
 #+begin_src go <<Functions, Pa. \ref{pa:nev}>>=
@@ -1517,9 +1517,9 @@ query \emph{Escherichia coli}, taxid 562.
 #+end_src
 #+begin_export latex
 \subsection{\ty{num\_genomes\_rec}}
-The service \ty{num\_genomes\_rec} takes a taxon ID as input and
+The service \ty{num\_genomes\_rec} takes a taxon-ID as input and
 returns the recursive number of genomes for all assembly levels. We
-get the taxon ID, get the recursive genome counts for it, and print
+get the taxon-ID, get the recursive genome counts for it, and print
 the output.
 #+end_export
 #+begin_src go <<Functions, Pa. \ref{pa:nev}>>=
@@ -1564,8 +1564,8 @@ use \emph{Escherichia coli} as our example.
 #+begin_export latex
 \subsection{\ty{taxa\_info}}
 The service \ty{taxa\_info} takes as argument a string of
-comma-delimited taxon IDs and returns the information available for
-them. We get the taxon IDs and iterate over them to obtain and store
+comma-delimited taxon-IDs and returns the information available for
+them. We get the taxon-IDs and iterate over them to obtain and store
 the corresponding information for each one. After the iteration we
 print the output, which is stored as a slice of type \ty{TaxonInfo}.
 #+end_export
@@ -1686,7 +1686,7 @@ We look up the images associated with the taxon.
   }
 #+end_src
 #+begin_export latex
-We store the taxon ID and the information we just looked up for our
+We store the taxon-ID and the information we just looked up for our
 focal taxon.
 #+end_export
 #+begin_src go <<Store information, Pa. \ref{pa:nev}>>=
@@ -1721,9 +1721,9 @@ We also add \ty{taxa\_info} to our list of services and use
 #+end_src
 #+begin_export latex
 \subsection{\ty{path}}
-The service \ty{path} takes as input the taxon IDs of a start and an
+The service \ty{path} takes as input the taxon-IDs of a start and an
 end node in the taxonomy, where the end is closer to the root than the
-start. It returns the array of taxon IDs that form the path from the
+start. It returns the array of taxon-IDs that form the path from the
 start to the end. If no such path exists, an empty array is returned.
 
 We initialize the path calculation, add the start node, climb the rest
@@ -1741,7 +1741,7 @@ of the path, and print the output.
 #+end_src
 #+begin_export latex
 To initialize the path calculation, we declare the output slice and
-check whether we obtained two taxon IDs from the user. If not, we
+check whether we obtained two taxon-IDs from the user. If not, we
 print the empty output and return.
 #+end_export
 #+begin_src go <<Initialize path calculation, Pa. \ref{pa:nev}>>=
