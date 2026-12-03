@@ -126,7 +126,7 @@ We import \ty{fmt}.
 #+begin_export latex
   \ty{accessions} is a collection, which allows fetching accessions filter by
   their id. We check for two specific accessions. For this test and whenever
-  possible, we use the \ty{plain_data} argument.
+  possible, we use the \ty{plain\_data} argument.
 #+end_export
 #+begin_src go <<Test \ty{accessions}, Pa. \ref{pa:api}>>=
   service := "accessions"

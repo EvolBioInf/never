@@ -14,7 +14,7 @@ Sever}, or \ty{never}.
 
 Our outline of \ty{never} contains hooks for imports, types,
 variables, functions, and the logic of the main
-function.\bpr{never}{pa:nev}
+function.\bpa{never}{pa:nev}
 #+end_export
 #+begin_src go <<never.go>>=
   package neverV1
@@ -35,7 +35,7 @@ function.\bpr{never}{pa:nev}
   }
 #+end_src
 #+begin_export latex
-\epr In the registerRoutes function set the global docsPrefix and apiPrefix,
+\epa In the registerRoutes function set the global docsPrefix and apiPrefix,
 before we handle routes later on.
 #+end_export
 #+begin_src go <<Register routes, Pa. \ref{pa:nev}>>=

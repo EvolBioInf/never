@@ -1,10 +1,11 @@
 #+begin_export latex
   This is the entry point for \ty{never} the webserver for the \ty{neighbors}
-  package. This webserver hosts the first iteration of \ty{never} \ty{api/v1},
-  the second iteration and its docs, as well as \ty{Vitax}. The idea of this
-  program is to build a basic server structure that allows other packages to be
-  registered to it. To begin implementing the server start off with a basic
-  program layout.
+  package. This webserver hosts the first iteration of \ty{never}
+  (\ty{api/v1}), the second iteration of the backend \ty{(api/v2)} and frontend
+  (\ty{docs/v2}), as well as \ty{Vitax}. This program builds a stringent,
+  component based server architecture that allows registration of independent
+  packages. Implementation begins with the program layout.
+  \bpr{never}{pr:main}
 #+end_export
 
 #+begin_src go <<main.go>>=
@@ -21,6 +22,7 @@ import (
 #+end_src
 
 #+begin_export latex
+  \epr
   We begin with the main function.
   This should take care of any arguments passed when calling the program.
   It should call the register functions of the packages. Define a default route
@@ -421,7 +423,7 @@ import (
   most current docs. At the moment this is docsv2. We do this in a well
   mannered fashion by using http redirect and setting the correct http status,
   which is 303. Go changed its url matching strategies with version 1.22. Using
-  \ty{\{$\}} at the end of a string defines that it should match exactly and
+  \ty{\{\$\}} at the end of a string defines that it should match exactly and
   only this string.
 #+end_export
 
@@ -631,7 +633,7 @@ import (
 #+end_src
 
 #+begin_export latex
-  The config file is called \ty{rate_config.json}. It needs to be embedded to
+  The config file is called \ty{rate\_config.json}. It needs to be embedded to
   correctly work in production.
 #+end_export
 

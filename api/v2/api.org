@@ -10,7 +10,7 @@
   like every standalone package used within neverV2. It takes as arguments
   a prefix for the routes, the server's address and the databases, as well as a
   path to the neighbors executables.
-  \bpr{api}{pr:api}
+  \bpa{api}{pa:api}
 #+end_export
 
 #+begin_src go <<api.go>>=
@@ -34,6 +34,7 @@
 #+end_src
 
 #+begin_export latex
+  \epa
   We use the databases either directly or via their path. Lets write a type,
   \ty{Database}, that can hold both values.
 #+end_export
@@ -733,7 +734,7 @@ type Node struct {
     \item mrca -> path (you may want to see the path to the mrca)
     \item parent -> ancestor (view further than the direct parent)
     \item children -> subtree (view further than the direct children)
-  \end{enumerate}
+  \end{itemize}
 
   While references of an entity to itself, like the \ty{self} reference or
   pagination references, are essential for the responses, they enhance this
@@ -1129,10 +1130,10 @@ type Node struct {
     Path:
       none
     Query:
-      accession_ids []string *required
+      accession\_ids []string *required
       offset        int
       limit     		int
-      plain_data    bool
+      plain\_data    bool
   Writes:
     ResponseBody[ []Accession ]
 #+end_export
@@ -1210,7 +1211,7 @@ type Node struct {
 #+end_src
 
 #+begin_export latex
-  If the query parameter \ty{plain_data} is passed, we need to change the
+  If the query parameter \ty{plain\_data} is passed, we need to change the
   response structure. In order to do that we extract the parameter here and act
   on it later on.
 #+end_export
@@ -1514,9 +1515,9 @@ type Node struct {
   This is \ty{accession}'s io:
   Params:
     Path:
-      accession_id string
+      accession\_id string
     Query:
-      plain_data bool
+      plain\_data bool
     Writes:
      \ty{ResponseBody[Accession]}
 #+end_export
@@ -1588,7 +1589,7 @@ type Node struct {
     Query:
       offset     int
       limit      int
-      plain_data bool
+      plain\_data bool
     Writes:
      \ty{ResponseBody[ [] string ]}
 #+end_export
@@ -1647,8 +1648,8 @@ type Node struct {
   The enpoint \ty{taxa} takes as input the name of a taxon, whether to use
   the scientific name only, a matching mode, an offset, a limit
   and an identifier for the kind of fields that should be returned. It
-  writes as response for each matching taxon the taxon ID, its parent's
-  taxon ID, its scientific name and or its common name.
+  writes as response for each matching taxon the taxon-ID, its parent's
+  taxon-ID, its scientific name and or its common name.
 
   This is \ty{taxa}'s io:
   Params:
@@ -1660,8 +1661,8 @@ type Node struct {
       exact           bool
       offset          int
       limit           int
-      field_composite string
-      plain_data      bool
+      field\_composite string
+      plain\_data      bool
   Writes:
     ResponseBody[ []Partial<Taxon> ]
 #+end_export
@@ -1743,7 +1744,7 @@ type Node struct {
 #+end_src
 
 #+begin_export latex
-  We iterate over the taxon IDs and for each one construct the taxon
+  We iterate over the taxon-IDs and for each one construct the taxon
   output and store it in our slice of taxa.
 #+end_export
 
@@ -1964,7 +1965,7 @@ type Node struct {
 
 #+begin_export latex
   Lastly we add the self link of the entity. We search the link graph for the
-  \ty{taxon} service, and replace the \ty{taxon_id} and \ty{field_composite}
+  \ty{taxon} service, and replace the \ty{taxon\_id} and \ty{field\_composite}
   with their current values.
 #+end_export
 
@@ -2051,11 +2052,11 @@ type Node struct {
 
 #+begin_export latex
   When creating the new link, we want to keep the requested
-  Link as it is, except for the \ty{field_composite} parameter
+  Link as it is, except for the \ty{field\_composite} parameter
   of the query. We can make use of the \ty{Query} map used in
-  the request. By setting and resetting the \ty{field_composite}
+  the request. By setting and resetting the \ty{field\_composite}
   parameter, we can render the link exactly as it was before,
-  except for the swapped \ty{field_composite}.
+  except for the swapped \ty{field\_composite}.
 #+end_export
 
 #+begin_src go <<Create composite link, Pa. \ref{pa:api}>>=
@@ -2079,16 +2080,16 @@ type Node struct {
   \subsection{taxon}
   The enpoint \ty{taxon} takes as input the taxon id of a taxon and
   an identifier for the kind of fields that should be returned. It
-  writes as response for each matching taxon the taxon ID, its parent's
-  taxon ID, its scientific name and or its common name.
+  writes as response for each matching taxon the taxon-ID, its parent's
+  taxon-ID, its scientific name and or its common name.
 
   This is \ty{taxon}'s io:
   Params:
     Path:
-      taxon_id id
+      taxon\_id id
     Query:
-      field_composite string
-      plain_data 		  bool
+      field\_composite string
+      plain\_data 		  bool
   Writes:
     ResponseBody[ Partial<Taxon> ]
 #+end_export
@@ -2171,12 +2172,12 @@ type Node struct {
   This is \ty{children}'s io:
   Params:
     Path:
-      taxon_id int
+      taxon\_id int
     Query:
       offset          int
       limit           int
-      field_composite string
-      plain_data      bool
+      field\_composite string
+      plain\_data      bool
   Writes:
     ResponseBody[ []Partial<Taxon> ]
 #+end_export
@@ -2268,10 +2269,10 @@ type Node struct {
   This is \ty{parent}'s io:
   Params:
     Path:
-      taxon_id int
+      taxon\_id int
     Query:
-      field_composite string
-      plain_data 			bool
+      field\_composite string
+      plain\_data 			bool
   Writes:
     ResponseBody[ []Partial<Taxon> ]
 #+end_export
@@ -2339,12 +2340,12 @@ type Node struct {
   This is \ty{subtree}'s io:
   Params:
     Path:
-      taxon_id int
+      taxon\_id int
     Query:
       offset          int
       limit           int
-      field_composite string
-      plain_data      bool
+      field\_composite string
+      plain\_data      bool
     Writes:
       ResponseBody[ []Partial<Taxon> ]
 #+end_export
@@ -2452,7 +2453,7 @@ type Node struct {
     Path:
       none
     Query:
-      taxon_ids []int *required
+      taxon\_ids []int *required
       offset    int
       limit     int
     Writes:
@@ -2620,7 +2621,7 @@ type Node struct {
 
 #+begin_export latex
   \subsection{\ty{mrca}}
-  The service \ty{mrca} taks as argument a slice of taxon IDs and
+  The service \ty{mrca} taks as argument a slice of taxon-IDs and
   returns their most recent common ancestor. We implement the service
   by getting the taxon ids, calculating their most recent common ancestor,
   and writing the output. If there is no most recent common ancestor, we
@@ -2631,9 +2632,9 @@ type Node struct {
     Path:
       none
     Query:
-      taxon_ids       []int *required
-      field_composite string
-      plain_data      bool
+      taxon\_ids       []int *required
+      field\_composite string
+      plain\_data      bool
   Writes:
     ResponseBody[ []Partial<Taxon> ]
 #+end_export
@@ -2741,12 +2742,12 @@ type Node struct {
     Path:
       none
     Query:
-      start_id        int
-      end_id          int
+      start\_id        int
+      end\_id          int
       offset          int
       limit           int
-      field_composite string
-      plain_data      bool
+      field\_composite string
+      plain\_data      bool
   Writes:
     ResponseBody[ []Partial<Taxon> ]
 #+end_export

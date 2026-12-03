@@ -9,7 +9,7 @@
   The program \ty{docs} provides functions for registering the routes and
   obtaining the api data from the openAPI document, as well as types for
   holding the data in intermediate data structures.
-  \bpr{docs}{pr:docs}
+  \bpa{docs}{pa:docs}
 #+end_export
 
 #+begin_src go <<docs.go>>=
@@ -25,6 +25,7 @@
 #+end_src
 
 #+begin_export latex
+  \epa
   The first function we will be looking at is \ty{RegisterRoutes}. This
   function will be called by the actual webserver. This allows the \ty{docs} to
   register all its routes and setup how to handle the different frontend
@@ -719,7 +720,7 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
   any query parameters, that have examples we append a question mark. We then
   iterate over the parameters, if they have an example value we append their
   name followed by '=' and the example value. The discriminator is defined as
-  '&'. Array parameters might have an explode option. The explode options says
+  '\&'. Array parameters might have an explode option. The explode options says
   that instead of passing array items in one comma separated string, we need to
   pass them as separate arguments, each prefixed by the parameters name.
 #+end_export
@@ -1075,7 +1076,7 @@ func extractParameters(parameters []*v3.Parameter) []Parameter {
   json. If the response schema is plain text, i.e. the response is a single
   string, we need to modify the example. The plain text examples are enclosed
   in \ty{"}, to comply with json format. The actual response however is not
-  enclosed by \ty{"}. So we need to remove this. Then there is a \ty{\n}
+  enclosed by \ty{"}. So we need to remove this. Then there is a \ty{\\n}
   string, which should instead be single rune, and lastly there are
   escaped quotation marks \ty{"}, in the strings, which need to be unescaped.
 #+end_export
