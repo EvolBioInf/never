@@ -273,19 +273,19 @@ func RegisterRoutes(
 	}
 	makeRoute(&pathL, path, dbs) // previously just path
 
-	programDocL := Node{
+	programsDocL := Node{
 		Links:    make(map[string][]Node),
-		Name:     "program",
-		BasePath: prefix + "/program",
+		Name:     "programs",
+		BasePath: prefix + "/programs",
 		Action:   http.MethodGet,
 		Types:    []contenttype.MediaType{jsonCt},
 	}
-	makeRoute(&programDocL, programDoc, nil)
+	makeRoute(&programsDocL, programsDoc, nil)
 
 	progAntsL := Node{
 		Links:    make(map[string][]Node),
 		Name:     "progAnts",
-		BasePath: prefix + "/program/ants",
+		BasePath: prefix + "/programs/ants",
 		Action:   http.MethodGet,
 		Types:    []contenttype.MediaType{plainCt},
 	}
@@ -294,7 +294,7 @@ func RegisterRoutes(
 	progDreeL := Node{
 		Links:    make(map[string][]Node),
 		Name:     "progDree",
-		BasePath: prefix + "/program/dree",
+		BasePath: prefix + "/programs/dree",
 		Action:   http.MethodGet,
 		Types:    []contenttype.MediaType{plainCt},
 	}
@@ -303,7 +303,7 @@ func RegisterRoutes(
 	progFintacL := Node{
 		Links:    make(map[string][]Node),
 		Name:     "progFintac",
-		BasePath: prefix + "/program/fintac",
+		BasePath: prefix + "/programs/fintac",
 		Action:   httpMethodQuery,
 		Types:    []contenttype.MediaType{plainCt},
 	}
@@ -312,7 +312,7 @@ func RegisterRoutes(
 	progNeighborsGetL := Node{
 		Links:    make(map[string][]Node),
 		Name:     "progNeighbors",
-		BasePath: prefix + "/program/neighbors",
+		BasePath: prefix + "/programs/neighbors",
 		Action:   http.MethodGet,
 		Types:    []contenttype.MediaType{plainCt},
 	}
@@ -320,7 +320,7 @@ func RegisterRoutes(
 	progNeighborsQueryL := Node{
 		Links:    make(map[string][]Node),
 		Name:     "progNeighbors",
-		BasePath: prefix + "/program/neighbors",
+		BasePath: prefix + "/programs/neighbors",
 		Action:   httpMethodQuery,
 		Types:    []contenttype.MediaType{plainCt},
 	}
@@ -329,7 +329,7 @@ func RegisterRoutes(
 	progRanksGetL := Node{
 		Links:    make(map[string][]Node),
 		Name:     "progRanks",
-		BasePath: prefix + "/program/ranks",
+		BasePath: prefix + "/programs/ranks",
 		Action:   http.MethodGet,
 		Types:    []contenttype.MediaType{plainCt},
 	}
@@ -337,7 +337,7 @@ func RegisterRoutes(
 	progRanksQueryL := Node{
 		Links:    make(map[string][]Node),
 		Name:     "progRanks",
-		BasePath: prefix + "/program/ranks",
+		BasePath: prefix + "/programs/ranks",
 		Action:   httpMethodQuery,
 		Types:    []contenttype.MediaType{plainCt},
 	}
@@ -346,7 +346,7 @@ func RegisterRoutes(
 	progTaxiL := Node{
 		Links:    make(map[string][]Node),
 		Name:     "progTaxi",
-		BasePath: prefix + "/program/taxi",
+		BasePath: prefix + "/programs/taxi",
 		Action:   http.MethodGet,
 		Types:    []contenttype.MediaType{plainCt},
 	}
@@ -389,7 +389,7 @@ func RegisterRoutes(
 		mrcaL,
 		pathL,
 	)
-	programDocL.Links["service"] = append(programDocL.Links["service"],
+	programsDocL.Links["service"] = append(programsDocL.Links["service"],
 		progAntsL,
 		progDreeL,
 		progFintacL,
@@ -1762,7 +1762,7 @@ func path(
 
 }
 
-func programDoc(w http.ResponseWriter, r *http.Request, selfNode *Node, args ...any) {
+func programsDoc(w http.ResponseWriter, r *http.Request, selfNode *Node, args ...any) {
 	out := ResponseBody[*any]{}
 	_, _, err := contenttype.GetAcceptableMediaType(r, selfNode.Types)
 	if err != nil {

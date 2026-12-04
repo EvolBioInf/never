@@ -2,7 +2,7 @@
   "links": [
     {
       "rel": "self",
-      "href": "http://localhost:8008/api/v2/program",
+      "href": "http://localhost:8008/api/v2/programs",
       "action": "GET",
       "types": [
         "application/json;charset=utf-8"
@@ -10,7 +10,7 @@
     },
     {
       "rel": "service",
-      "href": "http://localhost:8008/api/v2/program/ants",
+      "href": "http://localhost:8008/api/v2/programs/ants",
       "action": "GET",
       "types": [
         "text/plain;charset=utf-8"
@@ -18,7 +18,7 @@
     },
     {
       "rel": "service",
-      "href": "http://localhost:8008/api/v2/program/dree",
+      "href": "http://localhost:8008/api/v2/programs/dree",
       "action": "GET",
       "types": [
         "text/plain;charset=utf-8"
@@ -26,7 +26,7 @@
     },
     {
       "rel": "service",
-      "href": "http://localhost:8008/api/v2/program/fintac",
+      "href": "http://localhost:8008/api/v2/programs/fintac",
       "action": "QUERY",
       "types": [
         "text/plain;charset=utf-8"
@@ -34,7 +34,7 @@
     },
     {
       "rel": "service",
-      "href": "http://localhost:8008/api/v2/program/neighbors",
+      "href": "http://localhost:8008/api/v2/programs/neighbors",
       "action": "GET",
       "types": [
         "text/plain;charset=utf-8"
@@ -42,7 +42,7 @@
     },
     {
       "rel": "service",
-      "href": "http://localhost:8008/api/v2/program/neighbors",
+      "href": "http://localhost:8008/api/v2/programs/neighbors",
       "action": "QUERY",
       "types": [
         "text/plain;charset=utf-8"
@@ -50,7 +50,7 @@
     },
     {
       "rel": "service",
-      "href": "http://localhost:8008/api/v2/program/ranks",
+      "href": "http://localhost:8008/api/v2/programs/ranks",
       "action": "GET",
       "types": [
         "text/plain;charset=utf-8"
@@ -58,7 +58,7 @@
     },
     {
       "rel": "service",
-      "href": "http://localhost:8008/api/v2/program/ranks",
+      "href": "http://localhost:8008/api/v2/programs/ranks",
       "action": "QUERY",
       "types": [
         "text/plain;charset=utf-8"
@@ -66,7 +66,7 @@
     },
     {
       "rel": "service",
-      "href": "http://localhost:8008/api/v2/program/taxi",
+      "href": "http://localhost:8008/api/v2/programs/taxi",
       "action": "GET",
       "types": [
         "text/plain;charset=utf-8"

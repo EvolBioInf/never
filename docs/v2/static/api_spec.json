@@ -2239,9 +2239,9 @@
         ]
       }
     },
-    "/program": {
+    "/programs": {
       "get": {
-        "summary": "Get program subservices",
+        "summary": "Get programs subservices",
         "responses": {
           "200": {
             "description": "OK",
@@ -2309,16 +2309,16 @@
             "description": "Service Unavailable"
           }
         },
-        "operationId": "get_program_endpoints",
+        "operationId": "get_programs_endpoints",
         "parameters": [],
-        "description": "Get subservices of the program path",
+        "description": "Get subservices of the programs path",
         "tags": ["Program"]
       },
       "parameters": []
     },
-    "/program/ants": {
+    "/programs/ants": {
       "get": {
-        "summary": "Get a taxon's ancestors",
+        "summary": "Execute ants program",
         "responses": {
           "200": {
             "description": "OK",
@@ -2345,7 +2345,7 @@
             "description": "Service Unavailable"
           }
         },
-        "operationId": "get_program_ants",
+        "operationId": "get_programs_ants",
         "parameters": [
           {
             "schema": {
@@ -2365,14 +2365,14 @@
             "$ref": "#/components/parameters/db"
           }
         ],
-        "description": "Get a taxon's ancestors",
+        "description": "Executes the neighbors program ants remotely",
         "tags": ["Program"]
       },
       "parameters": []
     },
-    "/program/dree": {
+    "/programs/dree": {
       "get": {
-        "summary": "Get the taxonomy rooted on a specific taxon",
+        "summary": "Execute dree program",
         "responses": {
           "200": {
             "description": "OK",
@@ -2399,7 +2399,7 @@
             "description": "Service Unavailable"
           }
         },
-        "operationId": "get_program_dree",
+        "operationId": "get_programs_dree",
         "parameters": [
           {
             "schema": {
@@ -2419,15 +2419,15 @@
             "$ref": "#/components/parameters/db"
           }
         ],
-        "description": "Get the taxonomy rooted on a specific taxon",
+        "description": "Executes the neighbors program dree remotely",
         "tags": ["Program"]
       },
       "parameters": []
     },
-    "/program/fintac": {
+    "/programs/fintac": {
       "parameters": [],
       "query": {
-        "summary": "Find target clade for taxa identified by regular expressions in Newick tree",
+        "summary": "Execute fintac remotely",
         "tags": ["Program"],
         "responses": {
           "200": {
@@ -2455,8 +2455,8 @@
             "description": "Service Unavailable"
           }
         },
-        "operationId": "query-program-fintac",
-        "description": "Find target clade for taxa identified by regular expressions in Newick tree",
+        "operationId": "query-programs-fintac",
+        "description": "Executes the neighbors program fintac remotely",
         "parameters": [
           {
             "schema": {
@@ -2503,9 +2503,9 @@
         }
       }
     },
-    "/program/neighbors": {
+    "/programs/neighbors": {
       "get": {
-        "summary": "Find the closest taxonomic neighbors, for a set of target taxon-IDs",
+        "summary": "Execute neighbors program",
         "responses": {
           "200": {
             "description": "OK",
@@ -2532,7 +2532,7 @@
             "description": "Service Unavailable"
           }
         },
-        "operationId": "get_program_neighbors",
+        "operationId": "get_programs_neighbors",
         "parameters": [
           {
             "schema": {
@@ -2552,12 +2552,12 @@
             "$ref": "#/components/parameters/db"
           }
         ],
-        "description": "Find the closest taxonomic neighbors, for a set of target taxon-IDs",
+        "description": "Executes the program neighbors remotely",
         "tags": ["Program"]
       },
       "parameters": [],
       "query": {
-        "summary": "Find the closest taxonomic neighbors, for a set of target taxon-IDs provided by files",
+        "summary": "Execute neighbors remotely with files",
         "tags": ["Program"],
         "responses": {
           "200": {
@@ -2585,8 +2585,8 @@
             "description": "Service Unavailable"
           }
         },
-        "operationId": "query-program-neighbors",
-        "description": "Find the closest taxonomic neighbors, for a set of target taxon-IDs provided by files",
+        "operationId": "query-programs-neighbors",
+        "description": "Executes the program neighbors remotely with one or more files of target taxa",
         "parameters": [
           {
             "schema": {
@@ -2633,9 +2633,9 @@
         }
       }
     },
-    "/program/ranks": {
+    "/programs/ranks": {
       "get": {
-        "summary": "Get the distribution of genomes among taxonomic ranks",
+        "summary": "Execute ranks program",
         "responses": {
           "200": {
             "description": "OK",
@@ -2662,7 +2662,7 @@
             "description": "Service Unavailable"
           }
         },
-        "operationId": "get_program_ranks",
+        "operationId": "get_programs_ranks",
         "parameters": [
           {
             "schema": {
@@ -2682,12 +2682,12 @@
             "$ref": "#/components/parameters/db"
           }
         ],
-        "description": "Get the distribution of genomes among taxonomic ranks",
+        "description": "Executes the neighbors program ranks remotely",
         "tags": ["Program"]
       },
       "parameters": [],
       "query": {
-        "summary": "Get the distribution of genomes, specified in files, among taxonomic ranks",
+        "summary": "Execute ranks remotely with files",
         "tags": ["Program"],
         "responses": {
           "200": {
@@ -2715,8 +2715,8 @@
             "description": "Service Unavailable"
           }
         },
-        "operationId": "query-program-ranks",
-        "description": "Get the distribution of genomes, specified in files, among taxonomic ranks",
+        "operationId": "query-programs-ranks",
+        "description": "Executes the neighbors program ranks remotely with one file of genome accessions",
         "parameters": [
           {
             "schema": {
@@ -2749,9 +2749,9 @@
         }
       }
     },
-    "/program/taxi": {
+    "/programs/taxi": {
       "get": {
-        "summary": "Get basic information on taxa filtered by their name or taxon-ID",
+        "summary": "Execute taxi program",
         "responses": {
           "200": {
             "description": "OK",
@@ -2778,7 +2778,7 @@
             "description": "Service Unavailable"
           }
         },
-        "operationId": "get_program_taxi",
+        "operationId": "get_programs_taxi",
         "parameters": [
           {
             "schema": {
@@ -2798,7 +2798,7 @@
             "$ref": "#/components/parameters/db"
           }
         ],
-        "description": "Get basic information on taxa filtered by their name or taxon-ID",
+        "description": "Executes the neighbors program taxi remotely",
         "tags": ["Program"]
       },
       "parameters": []
