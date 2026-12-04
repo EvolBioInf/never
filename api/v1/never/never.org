@@ -1,16 +1,12 @@
 #+begin_export latex
-\section{Preface}
-Eventhough the first iteration of never, i.e. this, should be left untouched
-by the update, it needs to be slightly adapted for integration purposes.
-The biggest change is that the old never, again this, is not a standalone software
-anymore, but a package of a new server. This means its code for hosting as well
-as its command line interface are removed. Please keep this in mind when reading this
-documentation.
-
-\section{never - deprecated}
-The program \ty{never} is a webserver that provides access to the
-facilities of the Neighbors package; hence the name \emph{Neighbors
-Sever}, or \ty{never}.
+\section{never prototype - deprecated}
+This component, the \ty{never} prototype, is a webserver that provides access
+to the facilities of the Neighbors package; hence the name \emph{Neighbors
+Sever}, or \ty{never}. It is the first iteration of \ty{never} and was 
+integrated as a component into the new server structure. Code and documentation
+were largely left unchanged during integration. For this reason, the section 
+may refer to itself as \ty{never} or webserver or program, while, by now, it is
+just the \ty{never} prototype.
 
 Our outline of \ty{never} contains hooks for imports, types,
 variables, functions, and the logic of the main

@@ -1,0 +1,306 @@
+\nwfilename{}\nwbegindocs{0}\nwenddocs{}\nwbegindocs{1}\nwdocspar% ===> this file was generated automatically by noweave --- better not edit it
+Log is a custom log providing deffered logging functionality. Data is written
+to buffers and copied to files during off time. This log works in a debounce
+like fashion. Data is written to it, stored in buffers and written to files
+some later time.
+
+\nwenddocs{}\nwbegincode{2}\sublabel{NW0-2p0YNQ-1}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-2p0YNQ-1}}}\moddef{log.go~{\nwtagstyle{}\subpageref{NW0-2p0YNQ-1}}}\endmoddef\nwstartdeflinemarkup\nwenddeflinemarkup
+package util
+
+import (
+  \LA{}Imports, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-3E5bIQ-1}}\RA{}
+)
+
+\LA{}Interfaces, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-yNRXO-1}}\RA{}
+\LA{}Types, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-at1oX-1}}\RA{}
+\LA{}Variables, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-3eHde3-1}}\RA{}
+\LA{}Functions, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-bhnn-1}}\RA{}
+
+\nwnotused{log.go}\nwendcode{}\nwbegindocs{3}\nwdocspar
+\section{\ty{SetupLog}}
+\ty{SetupLog} sets up the logger for deferred writing. This means it has to
+create files to write to and set variables needed in the process. We write
+down the global variables necessary for this. These are the info and warning
+files, as well as there respective buffers. The http server is multithreaded.
+Adding a mutexes for the buffers prevents race conditions. While the log is
+called synchronously, writing is done asynchronously. This requires variables
+for a timer and an interval.
+
+\nwenddocs{}\nwbegincode{4}\sublabel{NW0-3eHde3-1}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-3eHde3-1}}}\moddef{Variables, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-3eHde3-1}}}\endmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwenddeflinemarkup
+var infoBuffer, warningBuffer *csv.Writer
+var infoFile, warningFile *os.File
+var infoMutex, warningMutex sync.Mutex
+var timer *time.Timer
+var interval time.Duration
+
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{5}\nwdocspar
+We import \ty{encoding/csv}, \ty{fmt}, \ty{os}, \ty{time} and \ty{sync}.
+
+\nwenddocs{}\nwbegincode{6}\sublabel{NW0-3E5bIQ-1}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-3E5bIQ-1}}}\moddef{Imports, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-3E5bIQ-1}}}\endmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwprevnextdefs{\relax}{NW0-3E5bIQ-2}\nwenddeflinemarkup
+"encoding/csv"
+"fmt"
+"os"
+"time"
+"sync"
+
+\nwalsodefined{\\{NW0-3E5bIQ-2}}\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{7}\nwdocspar
+We begin setting up the by setting the directory and interval.
+
+\nwenddocs{}\nwbegincode{8}\sublabel{NW0-bhnn-1}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-bhnn-1}}}\moddef{Functions, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-bhnn-1}}}\endmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwprevnextdefs{\relax}{NW0-bhnn-2}\nwenddeflinemarkup
+func SetupLog(dir string) \{
+  interval = 2 * time.Second
+  \LA{}Handle files, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-2A6yA-1}}\RA{}
+  LogInfoDef(InfoEntry\{Description: "Setup log"\})
+\}
+
+\nwalsodefined{\\{NW0-bhnn-2}\\{NW0-bhnn-3}\\{NW0-bhnn-4}\\{NW0-bhnn-5}\\{NW0-bhnn-6}\\{NW0-bhnn-7}\\{NW0-bhnn-8}}\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{9}\nwdocspar
+The logs are saved in a different directory. For this we need to create the
+directory, if it is missing. It seems that setting the permissions is done by
+writing the unix octal explicitly. The directory needs to be a directory,
+which is handled by \ty{mkDirAll}, and have rwx for the owner and rx for the
+group and everyone else. This results in \ty{os.ModeDir | 0755} We also need
+to open the logging files or create and initialize them, if they don't exist.
+This is a bit tedious and needs to be done for the warning and info file, so
+we create a function to do that.
+
+\nwenddocs{}\nwbegincode{10}\sublabel{NW0-2A6yA-1}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-2A6yA-1}}}\moddef{Handle files, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-2A6yA-1}}}\endmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-bhnn-1}}\nwenddeflinemarkup
+err := os.MkdirAll(dir, 0755)
+if err != nil \{
+  panic(fmt.Sprintf("Could not create directory for logs: %s\\n", err))
+\}
+
+\LA{}Call handle file open function, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-3zWnxN-1}}\RA{}
+
+\nwused{\\{NW0-bhnn-1}}\nwendcode{}\nwbegindocs{11}\nwdocspar
+We need to open the file for appending and create it if it does not exist. We
+can use the os flags for this. In order to check, whether we need to write a
+header, we need to read the file as well. This leads to us using a union of
+these three flags: \ty{os.O\_APPEND}, \ty{os.O\_CREATE}, \ty{os.O\_RDWR}. The
+permissions are again specified using explicit unix permission bits. The log
+files should be read and written to by their owner. Different users need read
+access, in order to check the logs. This results in exactly these bits:
+\ty{0644}. The type of entry is going to be discussed shortly.
+
+\nwenddocs{}\nwbegincode{12}\sublabel{NW0-bhnn-2}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-bhnn-2}}}\moddef{Functions, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-bhnn-1}}}\plusendmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwprevnextdefs{NW0-bhnn-1}{NW0-bhnn-3}\nwenddeflinemarkup
+func handleFileOpen(path string, entry Writable) (*os.File, *csv.Writer) \{
+  f, err := os.OpenFile(path, os.O_APPEND | os.O_CREATE | os.O_RDWR, 0644)
+  if err != nil \{
+    panic(fmt.Sprintf("Could not open %s for logs: %s\\n", path, err))
+  \}
+
+  buffer := csv.NewWriter(f)
+  \LA{}Write csv header, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-1MsLge-1}}\RA{}
+
+  return f, buffer
+\}
+
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{13}\nwdocspar
+Before writing a header, we need to think about what data to log. We write two types for this purpose.
+\ty{InfoEntry} and \ty{WarningEntry}. A \ty{WarningEntry} should just state the warning and the time it occured.
+The \ty{InfoEntry} needs to provide more information. It needs a timestamp, the requesting api, the requested url,
+request method, response code, response size, response time and a description. Entries that are not request related may
+just the description and leave the all other fields as blanks. The timestamp is lowercased in order to prevent
+other packages from writing it. This should be handled by the log function.
+
+\nwenddocs{}\nwbegincode{14}\sublabel{NW0-at1oX-1}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-at1oX-1}}}\moddef{Types, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-at1oX-1}}}\endmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwenddeflinemarkup
+type WarningEntry struct \{
+  timestamp,
+  Warning string
+\}
+
+type InfoEntry struct \{
+  timestamp,
+  RequestIp,
+  RequestUrl,
+  RequestMethod string
+  ResponseCode int
+  ResponseSize,
+  ResponseTime,
+  Description string
+\}
+
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{15}\nwdocspar
+Go doesn't seem to provide access to keynames or tags unless using the
+\ty{reflect} package, which I'm trying to avoid. We will write two functions
+per entry, which will simulate this for us. Sadly those need to be kept in
+sync with the actual structs manually. These functions are called \ty{Keys}
+and \ty{Values}. \ty{Keys} returns an array of string literals, which
+represent each key of the struct. \ty{Values} returns an array of strings
+composed of each property's value. Again I don't like hardcoding this, but
+I'm lacking a better way to do this without getting the keys via reflect and
+looping over them.
+
+\nwenddocs{}\nwbegincode{16}\sublabel{NW0-bhnn-3}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-bhnn-3}}}\moddef{Functions, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-bhnn-1}}}\plusendmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwprevnextdefs{NW0-bhnn-2}{NW0-bhnn-4}\nwenddeflinemarkup
+func (e WarningEntry) Keys() []string \{
+  return []string\{"timestamp", "warning"\}
+\}
+
+func (e WarningEntry) Values() []string \{
+  return []string\{e.timestamp, e.Warning\}
+\}
+
+func (e InfoEntry) Keys() []string \{
+  return []string\{
+    "timestamp",
+    "request_ip",
+    "request_url",
+    "request_method",
+    "response_code",
+    "response_size",
+    "response_time",
+    "description",
+  \}
+\}
+
+func (e InfoEntry) Values() []string \{
+  code := ""
+  if e.ResponseCode != 0 \{
+    code = strconv.Itoa(e.ResponseCode)
+  \}
+
+  return []string\{
+    e.timestamp,
+    e.RequestIp,
+    e.RequestUrl,
+    e.RequestMethod,
+    code,
+    e.ResponseSize,
+    e.ResponseTime,
+    e.Description,
+  \}
+\}
+
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{17}\nwdocspar
+We need to import \ty{strconv} for the string conversion.
+
+\nwenddocs{}\nwbegincode{18}\sublabel{NW0-3E5bIQ-2}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-3E5bIQ-2}}}\moddef{Imports, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-3E5bIQ-1}}}\plusendmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwprevnextdefs{NW0-3E5bIQ-1}{\relax}\nwenddeflinemarkup
+"strconv"
+
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{19}\nwdocspar
+Now we define an interface for those two types. We can use this for
+convenience when doing action that are equivalent for both entry types.
+
+\nwenddocs{}\nwbegincode{20}\sublabel{NW0-yNRXO-1}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-yNRXO-1}}}\moddef{Interfaces, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-yNRXO-1}}}\endmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwenddeflinemarkup
+type Writable interface \{
+  Keys() []string
+  Values() []string
+\}
+
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{21}\nwdocspar
+Having defined all types, functions and an interface to work with these
+entries, we may now call the handle function. Closing the files and cleaning
+up this logger is going to be handled by a separate function later on.
+
+\nwenddocs{}\nwbegincode{22}\sublabel{NW0-3zWnxN-1}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-3zWnxN-1}}}\moddef{Call handle file open function, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-3zWnxN-1}}}\endmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2A6yA-1}}\nwenddeflinemarkup
+infoFile, infoBuffer = handleFileOpen(dir+"info.csv", InfoEntry\{\})
+warningFile, warningBuffer = handleFileOpen(
+  dir+"warning.csv",
+  WarningEntry\{\},
+)
+
+\nwused{\\{NW0-2A6yA-1}}\nwendcode{}\nwbegindocs{23}\nwdocspar
+In order to check whether we need to write the header we look at the file
+size. If the file is empty, it was just created, so we write the header,
+otherwise we don't. We use os.Stat to check the file's size.
+
+\nwenddocs{}\nwbegincode{24}\sublabel{NW0-1MsLge-1}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-1MsLge-1}}}\moddef{Write csv header, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-1MsLge-1}}}\endmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-bhnn-2}}\nwenddeflinemarkup
+fi, err := os.Stat(path)
+if err != nil \{
+    panic(fmt.Sprintf("Could not read stats of %s: %s\\n", path, err))
+\}
+
+if fi.Size() == 0 \{
+  buffer.Write(entry.Keys())
+\}
+
+\nwused{\\{NW0-bhnn-2}}\nwendcode{}\nwbegindocs{25}\nwdocspar
+\section{\ty{setTimer}}
+\ty{setTimer} starts a timer, that triggers logging after timer is done.
+
+\nwenddocs{}\nwbegincode{26}\sublabel{NW0-bhnn-4}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-bhnn-4}}}\moddef{Functions, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-bhnn-1}}}\plusendmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwprevnextdefs{NW0-bhnn-3}{NW0-bhnn-5}\nwenddeflinemarkup
+func setTimer() \{
+  if timer == nil \{
+    timer = time.AfterFunc(interval, logBuffs)
+  \}
+\}
+
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{27}\nwdocspar
+\section{\ty{LogInfoDef}}
+\ty{LogInfoDef} writes to the info buffer used by the periodically called
+\ty{logBuffs} function. It also starts the logging timer if it's not running.
+Logging may be called by multiple functions at once. We use a mutex to avoid
+race conditions.
+
+\nwenddocs{}\nwbegincode{28}\sublabel{NW0-bhnn-5}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-bhnn-5}}}\moddef{Functions, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-bhnn-1}}}\plusendmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwprevnextdefs{NW0-bhnn-4}{NW0-bhnn-6}\nwenddeflinemarkup
+func LogInfoDef(e InfoEntry) \{
+e.timestamp = time.Now().Format(time.DateTime)
+infoMutex.Lock()
+infoBuffer.Write(e.Values())
+infoMutex.Unlock()
+setTimer()
+\}
+
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{29}\nwdocspar
+\section{\ty{LogWarningDef}}
+\ty{LogWarningDef} writes to the warning buffer used by the periodically
+called \ty{logBuffs} function. It also starts the logging timer if it's not
+running. Logging may be called by multiple functions at once. We use a mutex
+to avoid race conditions.
+
+\nwenddocs{}\nwbegincode{30}\sublabel{NW0-bhnn-6}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-bhnn-6}}}\moddef{Functions, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-bhnn-1}}}\plusendmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwprevnextdefs{NW0-bhnn-5}{NW0-bhnn-7}\nwenddeflinemarkup
+func LogWarningDef(e WarningEntry) \{
+e.timestamp = time.Now().Format(time.DateTime)
+warningMutex.Lock()
+warningBuffer.Write(e.Values())
+warningMutex.Unlock()
+setTimer()
+\}
+
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{31}\nwdocspar
+\ty{logBuffs} writes the buffers to the log files and removes the timer
+reference. Each flush requires the mutex again. We don't want to be in both
+critical sections at the same time. Unlocking one mutex before requesting the
+next prevents double mutex requiring deadlocks.
+
+\nwenddocs{}\nwbegincode{32}\sublabel{NW0-bhnn-7}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-bhnn-7}}}\moddef{Functions, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-bhnn-1}}}\plusendmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwprevnextdefs{NW0-bhnn-6}{NW0-bhnn-8}\nwenddeflinemarkup
+func logBuffs() \{
+infoMutex.Lock()
+infoBuffer.Flush()
+infoMutex.Unlock()
+
+warningMutex.Lock()
+warningBuffer.Flush()
+warningMutex.Unlock()
+
+timer = nil
+\}
+
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}\nwbegindocs{33}\nwdocspar
+\section{\ty{StopLogging}}
+\ty{StopLogging} shuts down the logging timer, writes the remaining buffers
+and closes the files.
+
+\nwenddocs{}\nwbegincode{34}\sublabel{NW0-bhnn-8}\nwmargintag{{\nwtagstyle{}\subpageref{NW0-bhnn-8}}}\moddef{Functions, Pa. \ref{pa:uti}~{\nwtagstyle{}\subpageref{NW0-bhnn-1}}}\plusendmoddef\nwstartdeflinemarkup\nwusesondefline{\\{NW0-2p0YNQ-1}}\nwprevnextdefs{NW0-bhnn-7}{\relax}\nwenddeflinemarkup
+func StopLogging() \{
+  LogInfoDef(InfoEntry\{Description: "Stopped logging"\})
+  if timer != nil \{
+    timer.Stop()
+    timer = nil
+  \}
+
+  logBuffs()
+  infoFile.Close()
+  warningFile.Close()
+\}
+\nwused{\\{NW0-2p0YNQ-1}}\nwendcode{}
+
+\nwixlogsorted{c}{{Call handle file open function, Pa. \ref{pa:uti}}{NW0-3zWnxN-1}{\nwixu{NW0-2A6yA-1}\nwixd{NW0-3zWnxN-1}}}%
+\nwixlogsorted{c}{{Functions, Pa. \ref{pa:uti}}{NW0-bhnn-1}{\nwixu{NW0-2p0YNQ-1}\nwixd{NW0-bhnn-1}\nwixd{NW0-bhnn-2}\nwixd{NW0-bhnn-3}\nwixd{NW0-bhnn-4}\nwixd{NW0-bhnn-5}\nwixd{NW0-bhnn-6}\nwixd{NW0-bhnn-7}\nwixd{NW0-bhnn-8}}}%
+\nwixlogsorted{c}{{Handle files, Pa. \ref{pa:uti}}{NW0-2A6yA-1}{\nwixu{NW0-bhnn-1}\nwixd{NW0-2A6yA-1}}}%
+\nwixlogsorted{c}{{Imports, Pa. \ref{pa:uti}}{NW0-3E5bIQ-1}{\nwixu{NW0-2p0YNQ-1}\nwixd{NW0-3E5bIQ-1}\nwixd{NW0-3E5bIQ-2}}}%
+\nwixlogsorted{c}{{Interfaces, Pa. \ref{pa:uti}}{NW0-yNRXO-1}{\nwixu{NW0-2p0YNQ-1}\nwixd{NW0-yNRXO-1}}}%
+\nwixlogsorted{c}{{log.go}{NW0-2p0YNQ-1}{\nwixd{NW0-2p0YNQ-1}}}%
+\nwixlogsorted{c}{{Types, Pa. \ref{pa:uti}}{NW0-at1oX-1}{\nwixu{NW0-2p0YNQ-1}\nwixd{NW0-at1oX-1}}}%
+\nwixlogsorted{c}{{Variables, Pa. \ref{pa:uti}}{NW0-3eHde3-1}{\nwixu{NW0-2p0YNQ-1}\nwixd{NW0-3eHde3-1}}}%
+\nwixlogsorted{c}{{Write csv header, Pa. \ref{pa:uti}}{NW0-1MsLge-1}{\nwixu{NW0-bhnn-2}\nwixd{NW0-1MsLge-1}}}%
+

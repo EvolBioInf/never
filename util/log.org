@@ -9,7 +9,7 @@
   package util
 
   import (
-	  //<<Imports, Pa. \ref{pa:uti}>>
+    //<<Imports, Pa. \ref{pa:uti}>>
   )
 
   //<<Interfaces, Pa. \ref{pa:uti}>>
@@ -42,11 +42,11 @@
 #+end_export
 
 #+begin_src go <<Imports, Pa. \ref{pa:uti}>>=
-	"encoding/csv"
-	"fmt"
+  "encoding/csv"
+  "fmt"
   "os"
-	"time"
-	"sync"
+  "time"
+  "sync"
 #+end_src
 
 #+begin_export latex
@@ -57,7 +57,7 @@
   func SetupLog(dir string) {
     interval = 2 * time.Second
     //<<Handle files, Pa. \ref{pa:uti}>>
-  	LogInfoDef(InfoEntry{Description: "Setup log"})
+    LogInfoDef(InfoEntry{Description: "Setup log"})
   }
 #+end_src
 
@@ -73,7 +73,7 @@
 #+end_export
 
 #+begin_src go <<Handle files, Pa. \ref{pa:uti}>>=
-	err := os.MkdirAll(dir, 0755)
+  err := os.MkdirAll(dir, 0755)
   if err != nil {
     panic(fmt.Sprintf("Could not create directory for logs: %s\n", err))
   }
@@ -85,7 +85,7 @@
   We need to open the file for appending and create it if it does not exist. We
   can use the os flags for this. In order to check, whether we need to write a
   header, we need to read the file as well. This leads to us using a union of
-  these three flags: \ty{os.O_APPEND}, \ty{os.O_CREATE}, \ty{os.O_RDWR}. The
+  these three flags: \ty{os.O\_APPEND}, \ty{os.O\_CREATE}, \ty{os.O\_RDWR}. The
   permissions are again specified using explicit unix permission bits. The log
   files should be read and written to by their owner. Different users need read
   access, in order to check the logs. This results in exactly these bits:
@@ -95,9 +95,9 @@
 #+begin_src go <<Functions, Pa. \ref{pa:uti}>>=
   func handleFileOpen(path string, entry Writable) (*os.File, *csv.Writer) {
     f, err := os.OpenFile(path, os.O_APPEND | os.O_CREATE | os.O_RDWR, 0644)
-	  if err != nil {
-		  panic(fmt.Sprintf("Could not open %s for logs: %s\n", path, err))
-	  }
+    if err != nil {
+      panic(fmt.Sprintf("Could not open %s for logs: %s\n", path, err))
+    }
 
     buffer := csv.NewWriter(f)
     //<<Write csv header, Pa. \ref{pa:uti}>>
@@ -213,8 +213,8 @@
 #+end_export
 
 #+begin_src go <<Call handle file open function, Pa. \ref{pa:uti}>>=
-	infoFile, infoBuffer = handleFileOpen(dir+"info.csv", InfoEntry{})
-	warningFile, warningBuffer = handleFileOpen(
+  infoFile, infoBuffer = handleFileOpen(dir+"info.csv", InfoEntry{})
+  warningFile, warningBuffer = handleFileOpen(
     dir+"warning.csv",
     WarningEntry{},
   )
@@ -229,7 +229,7 @@
 #+begin_src go <<Write csv header, Pa. \ref{pa:uti}>>=
   fi, err := os.Stat(path)
   if err != nil {
-		  panic(fmt.Sprintf("Could not read stats of %s: %s\n", path, err))
+      panic(fmt.Sprintf("Could not read stats of %s: %s\n", path, err))
   }
 
   if fi.Size() == 0 {
@@ -260,9 +260,9 @@
 
 #+begin_src go <<Functions, Pa. \ref{pa:uti}>>=
 func LogInfoDef(e InfoEntry) {
-	e.timestamp = time.Now().Format(time.DateTime)
+  e.timestamp = time.Now().Format(time.DateTime)
   infoMutex.Lock()
-	infoBuffer.Write(e.Values())
+  infoBuffer.Write(e.Values())
   infoMutex.Unlock()
   setTimer()
 }
@@ -278,9 +278,9 @@ func LogInfoDef(e InfoEntry) {
 
 #+begin_src go <<Functions, Pa. \ref{pa:uti}>>=
 func LogWarningDef(e WarningEntry) {
-	e.timestamp = time.Now().Format(time.DateTime)
+  e.timestamp = time.Now().Format(time.DateTime)
   warningMutex.Lock()
-	warningBuffer.Write(e.Values())
+  warningBuffer.Write(e.Values())
   warningMutex.Unlock()
   setTimer()
 }
@@ -296,11 +296,11 @@ func LogWarningDef(e WarningEntry) {
 #+begin_src go <<Functions, Pa. \ref{pa:uti}>>=
 func logBuffs() {
   infoMutex.Lock()
-	infoBuffer.Flush()
+  infoBuffer.Flush()
   infoMutex.Unlock()
 
   warningMutex.Lock()
-	warningBuffer.Flush()
+  warningBuffer.Flush()
   warningMutex.Unlock()
 
   timer = nil
@@ -316,10 +316,10 @@ func logBuffs() {
 #+begin_src go <<Functions, Pa. \ref{pa:uti}>>=
   func StopLogging() {
     LogInfoDef(InfoEntry{Description: "Stopped logging"})
-  	if timer != nil {
-  		timer.Stop()
+    if timer != nil {
+      timer.Stop()
       timer = nil
-  	}
+    }
 
     logBuffs()
     infoFile.Close()

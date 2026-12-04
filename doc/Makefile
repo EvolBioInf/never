@@ -1,5 +1,5 @@
 text = neverDoc
-SRC1 = fetch.tex main.tex api.tex testApi.tex docs.tex never.tex testNever.tex util.tex
+SRC1 = fetch.tex main.tex api.tex testApi.tex docs.tex never.tex testNever.tex util.tex log.tex
 SRC2 = header.tex intro.tex neverDoc.tex ../api/v1/never/index.tex
 vpath %.org ../ ../fetch/ ../api/v2/ ../api/v1/never/ ../api/v1/never/testing $(wildcard ../docs/*/) ../util/
 

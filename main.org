@@ -1,10 +1,13 @@
 #+begin_export latex
+\section{never}
   This is the entry point for \ty{never} the webserver for the \ty{neighbors}
-  package. This webserver hosts the first iteration of \ty{never}
-  (\ty{api/v1}), the second iteration of the backend \ty{(api/v2)} and frontend
-  (\ty{docs/v2}), as well as \ty{Vitax}. This program builds a stringent,
-  component based server architecture that allows registration of independent
-  packages. Implementation begins with the program layout.
+  package. The never server provides access to a history of \ty{neighbors}
+  databases (\ty{neidb}) and a set of \ty{neighbors} programs. This program
+  serves as the general server, providing a component based architecture and
+  the groundworks for the server's running. It hosts the first
+  iteration of \ty{never} (\ty{api/v1}), the second iteration of the backend
+  \ty{(api/v2)} and frontend (\ty{docs/v2}), as well as \ty{Vitax}. 
+  Implementation begins with the program layout.
   \bpr{never}{pr:main}
 #+end_export
 
@@ -42,21 +45,22 @@ import (
 #+end_src
 
 #+begin_export latex
-  Handling the input and output of this program should be done by a separate
-  function. It's easier to implement this before calling it in main, so we do
-  that now. We call this function \ty{ioHandling}. In this we prepare the log,
-  implement a usage and parse the call arguments. As we need to define the
-  return tuple of this function in its head we need to think about what
-  arguments may be parsed and needed within the main function. Most importantly
-  we need be able to pass an address and a port for the server to run on. It
-  would be nice if we could also define a path for the HTTPS/TLS files i.e. the
-  certificate and the private key. Providing extra options for the database
-  directory path, a default among the databases of the directory, the date
-  file, a path for the logs, a path to the vitax files and finally a path to
-  the executable neighbors programs results in a more flexible setup. It
-  should be possible to toggle therate limit for debugging and testing
-  purposes. This results in seven strings, an integer and a boolean as a return
-  tuple.
+\section{Handling input and output}
+  Handling the input and output of this program should be done with an
+  independent function. Implementing the function before defining the function
+  call simplfies the declaration of necessary parameters. We call this function
+  \ty{ioHandling} and it should prepare the log, implement a usage and parse
+  the call arguments. The results are gathered in a return tuple, holding
+  eleven values. We define these variables by viewing the requirements. First
+  up is TLS?, which requires two paths, one for the certificate and one for the
+  private key. Then there is the address, which is a string and a port. There
+  are further necessary supporting directories , one for the directory holding
+  the databases, one stating the last update of the database and the directory
+  holding the \ty{Vitax} artifact. Then we need a directory for the server to
+  save its logs. This needs to be a path aswell. Lastly, we need to allow
+  defining a default database, the option to surpress rate limiting and a
+  statement on the server's version.
+  We order them by their variable type first and then by their name.
 #+end_export
 
 #+begin_src go <<Functions, Pr. \ref{pr:main}>>=
@@ -76,12 +80,13 @@ import (
     //<<Prepare log, Pr. \ref{pr:main}>>
     //<<Set usage, Pr. \ref{pr:main}>>
     //<<Parse flags, Pr. \ref{pr:main}>>
+    //<<Return flags, Pr. \ref{pr:main}>>
   }
 #+end_src
 
 #+begin_export latex
-  Preparing the log can be easily done via the \ty{util} package. But for this
-    we need to import the package first.
+  Preparing the log can be easily done via the \ty{util} package, which
+  requires importing the util packages.
 #+end_export
 
 #+begin_src go <<Imports, Pr. \ref{pr:main}>>=
@@ -97,7 +102,7 @@ import (
 #+end_src
 
 #+begin_export latex
-  To set the usage we import the \ty{clio} package from evolbioinf
+  To set the usage we import the \ty{clio}.
 #+end_export
 
 #+begin_src go <<Imports, Pr. \ref{pr:main}>>=
@@ -105,9 +110,9 @@ import (
 #+end_src
 
 #+begin_export latex
-  This usage function expects three arguments. One is an example call, then a
-  description of what the program is and does. Lastly a summary of what the
-  example call results in.
+  This usage function expects three arguments. Firstly we define an example
+  call. The second argument is a description of the program. Lastly, it expects
+  a summary of what the example call results in.
 #+end_export
 
 #+begin_src go <<Set usage, Pr. \ref{pr:main}>>=
@@ -122,8 +127,8 @@ import (
 #+end_src
 
 #+begin_export latex
-  Parsing the flags is best done using the \ty{flag} package.
-  We will also need the \ty{os} package.
+  Parsing the flags is best done using the \ty{flag} package. We will also need
+  the \ty{os} package.
 #+end_export
 
 #+begin_src go <<Imports, Pr. \ref{pr:main}>>=
@@ -132,10 +137,8 @@ import (
 #+end_src
 
 #+begin_export latex
-  We've already defined what flags we want to use. Now we just need to declare
-  them programmatically. As an extra we should declare a version flag. If the
-  flag is passed, we print the program's version and stop the program. In every
-  other case we return the remaining flags.
+  We already defined what flags to use, now we just need to declare
+  them programmatically, provide default values and call the parse function.
 #+end_export
 
 #+begin_src go <<Parse flags, Pr. \ref{pr:main}>>=
@@ -160,7 +163,14 @@ import (
   vFlag := flag.Bool("v", false, "print progam info")
 
   flag.Parse()
+#+end_src
 
+#+begin_export latex
+Depending on whether the version flag was passed, we either print the version 
+statement and exit the program, or return all the remaining flags.
+#+end_export
+
+#+begin_src go <<Return flags, Pr. \ref{pr:main}>>=
   if *vFlag {
     util.PrintInfo()
     os.Exit(0)
@@ -190,11 +200,11 @@ import (
 #+end_src
 
 #+begin_export latex
-  This server, mainly \ty{apiv2} allows accessing multiple databases. When
-  executing \ty{main} we are provided with a directory which includes a set of
-  databases. We need to think of a structure for storing these databases and
-  their connections. \ty{apiv2} expects the databases to be stored in a map of
-  \ty{dbname -> tuple(path, database)}. Why not use this here as well.
+  This server, mainly \ty{api/v2} allows accessing multiple databases. When
+  executing \ty{main} we are presented with a directory storing a set of
+  databases. We need to think of a structure for maintaining and providing
+  these databases and their connections. \ty{api/v2} utilizes a map \ty{dbname
+  -> tuple(path, database)} for this purpose. Why not use this here as well.
 #+end_export
 
 #+begin_src go <<Open databases, Pr. \ref{pr:main}>>=
@@ -202,11 +212,10 @@ import (
 #+end_src
 
 #+begin_export latex
-  Opening the databases is now about iterating through the files of the
-  provided directory and connecting to them. We call a deferred \ty{Close} on
-  each of them. The keys of the map should be the basename of each database
-  file. Lastly there should be an entry called latest, which always points to
-  the latest database.
+  Opening the databases is now a process of iterating over the files of the
+  provided directory and connecting to them.There should be a further entry,
+  called \ty{latest}, which always points to the latest database, or the
+  default, if provided.
 #+end_export
 
 #+begin_src go <<Open databases, Pr. \ref{pr:main}>>=
@@ -218,12 +227,12 @@ import (
 #+end_src
 
 #+begin_export latex
-  Our first step is to go through the provided directory and get all its
-  entries. We us \ty{ReadDir} for this. Then we iterate over those entries,
-  adding them to a list and get the file's information. This includes its name
-  as well as modification date. After iteration we sort all the information
-  entries by their modification date. This lets us easily determine the latest
-  database.
+  Our first step is going through the provided directory and getting all its
+  entries. We use \ty{ReadDir} for this. Then we iterate over these entries,
+  adding them to a list and retrieving the file's information. This includes
+  its name and modification date. After iterating, we sort all the
+  information-entries by their modification date. This lets us easily determine
+  the latest database.
 #+end_export
 
 #+begin_src go <<Get files, Pr. \ref{pr:main}>>=
@@ -258,12 +267,11 @@ import (
 #+end_src
 
 #+begin_export latex
-  Connecting to the database is rather simple. We define a path for each entry.
-  This is composed of the file's name, prepended by the name of the database
-  directory. The we open the connection and make a deferred \ty{Close} call. We
-  also provide an additional entry for the first database as \ty{latest}. This
-  is best done right after adding the first database. For this reason we check
-  the map's size rather than loop indices.
+  Connecting to the database is rather simple, once we have a path. This path
+  is composed of the file's name, prepended by the name of the database
+  directory. With it, we open the connection and make a deferred \ty{Close}
+  call. We also provide an additional, named \ty{latest}, when adding the first
+  entry.
 #+end_export
 
 #+begin_src go <<Connect to db, Pr. \ref{pr:main}>>=
@@ -291,10 +299,10 @@ import (
 #+end_src
 
 #+begin_export latex
-  For now I'm not sure how to check whether a file is a database in an elegant
-  way. We do however know that a sqlite database begins with a fixed 16 byte
-  header. So we should just open the files read the first 16 bytes a compare
-  them to the expected header.
+  Right now I'm not sure how to elegantly check whether a file is a database. I
+  do however know that a sqlite database begins with a fixed 16 byte header. So
+  we can just open each file and read its first 16 bytes. A comparison tells us
+  whether the file is indeed a database.
 #+end_export
 
 #+begin_src go <<Check if is db, Pr. \ref{pr:main}>>=
@@ -321,14 +329,15 @@ import (
 
 #+begin_export latex
   We already added an entry for the latest db based on modification times.
-  While this semantically fits really well, it is quite flaky. There is an
-  automatic update system, rebuilding the database every night. Some existing
-  databases get archived both manually and automatically. Furthermore depending
-  on whether databases are linked into the database directory or copied into it
-  influences their modification time as well. All of this shows, that the
-  modification time is not totally reliable. Because of that, we use the
-  current \ty{latest} databses as a fallback only. We overwrite the \ty{latest}
-  entry, if the user provided a different db.
+  While this semantically fits really well, it is quite flaky. The modification
+  time depends on a variety of factors. There is the automatic update system,
+  rebuilding the database every night, the archival system, adding snapshots of
+  databases monthly and lastly, manual additions and changes are possible as
+  well. Furthermore, depending on whether databases are linked into the
+  database directory or copied into it influences their modification time as
+  well. All of this shows, that the modification time is not totally reliable.
+  Because of that, we use the current \ty{latest} databses as a fallback only.
+  We overwrite the \ty{latest} entry, if the user provided a different db.
 #+end_export
 
 #+begin_src go <<Update latest db, Pr. \ref{pr:main}>>=
@@ -336,8 +345,8 @@ import (
   if ok {
     dbs["latest"] = d
   } else {
-		fmt.Printf("Could not find provided default db: %s, "+
-			"falling back to %s (%s) instead.\n", defaultDb,
+    fmt.Printf("Could not find provided default db: %s, "+
+      "falling back to %s (%s) instead.\n", defaultDb,
       filepath.Base(dbs["latest"].Path), dbs["latest"].Path)
   }
 #+end_src
@@ -351,19 +360,19 @@ import (
 #+end_src
 
 #+begin_export latex
-  The packages we want to register each provide their own register function
-  called \ty{registerRoutes}. The packages don't and shouldn't know of each
-  others existance. So this task falls to the managing part of the software,
-  which is this server. The first step to ensure that this works is preventing
-  url clashes. While the packages should not know of each other they also
-  should not register to the same routes. We prevent clashes by passing an url
-  prefix to each of them. Additionally to the prefix apiv2 needs to get the
-  databases and a path to the neighbors executables. neverv1 receives prefixes
-  both for the api and its documentation. We further pass the path to the
-  latest database and a path to the datefile. docsv2 gets its prefix. It also
-  needs to know whether it is being hosted locally and on what port, so we need
-  Lastly, we need to provide the directory to the databases and its latest
-  entry. to provide data for that.
+  \section{Registering components}
+  Moving on to the components, we prepare calling their initialization
+  function, \ty{registerRoutes}. Each component is independent and has no
+  knowledge of other registered components. Managing the components is thus the
+  task of this software, the server. The first requirement is to prevent url
+  clashing. We prevent clashes by passing an url prefix to each of them.
+  Additionally, api/v2 needs the database connections and a path to the
+  neighbors executables. The next component, never/v1 receives two prefixes one
+  for the services and one for its documentation. We further pass the path to
+  the latest database and a path to the datefile. Lastly, docs/v2 gets its
+  prefix, a boolean stating whether it is hosted live or in testing and the
+  server's port. The component further requires the path to the databases, as
+  well as a connection to the latest database and the datefile.
 #+end_export
 
 #+begin_src go <<Register packages, Pr. \ref{pr:main}>>=
@@ -396,8 +405,8 @@ import (
 #+end_src
 
 #+begin_export latex
-  We also need to import the registerd packages, as well as \ty{net/http} and
-  \ty{strconv}.
+  We import the registerd components \ty{never}, \ty{api/v1} and \ty{docs/v2},
+  as well as \ty{net/http} and \ty{strconv}.
 #+end_export
 
 #+begin_src go <<Imports, Pr. \ref{pr:main}>>=
@@ -409,8 +418,8 @@ import (
 #+end_src
 
 #+begin_export latex
-  We make the Vitax files available by registering a file server to that
-  directory.
+  We make the Vitax files available by registering a file server to the
+  provided directory.
 #+end_export
 
 #+begin_src go <<Serve Vitax files, Pr. \ref{pr:main}>>=
@@ -420,11 +429,11 @@ import (
 
 #+begin_export latex
   Whenever the server is called without any route it should redirect to the
-  most current docs. At the moment this is docsv2. We do this in a well
+  most current docs. At the moment this is docs/v2. We do this in a well
   mannered fashion by using http redirect and setting the correct http status,
   which is 303. Go changed its url matching strategies with version 1.22. Using
-  \ty{\{\$\}} at the end of a string defines that it should match exactly and
-  only this string.
+  \ty{\{\$\}} at the end of a route defines that it should match exactly and
+  only this url.
 #+end_export
 
 #+begin_src go <<Define default route, Pr. \ref{pr:main}>>=
@@ -434,14 +443,14 @@ import (
 #+end_src
 
 #+begin_export latex
-  Creating the middleware is a step in which we define functions that are
-  called for all requests handled by this server. Whether their logic is
-  applied to a specific route is up to the layer of the middleware. One layer
-  of this middleware is made up of a function that takes and returns a
-  \ty{http.Handler}. Each layer adds some processing capabilities. The first
-  layer for example is for rate limiting. Another layer is for logging requests
-  and responses. We define the functions in the scope of the main function in
-  order to get access to local variables, like paths and limiters.
+  \section{Middleware}
+  When creating the middleware, we define functions that are called for every
+  request. Each layer of the middleware decides whether it invokes its
+  funtionality to the current request. A single layer is made up of a function
+  that takes and returns a \ty{http.Handler}. Each layer adds some processing
+  capabilities. The first layer for example is for logging. Another layer is
+  for adding timeouts. We define the functions in the scope of the main
+  function in order access local variables, like paths and limiters.
 #+end_export
 
 #+begin_src go <<Create middleware, Pr. \ref{pr:main}>>=
@@ -451,7 +460,7 @@ import (
 #+end_src
 
 #+begin_export latex
-  For creating the logging middleware we use our own logging package.
+  The logging middleware we use our own logging package.
   This allows us to persist information and warning log entries. For this
   we first need to setup the log. Before exiting this process we
   to stop the logging process.
@@ -638,8 +647,8 @@ import (
 #+end_export
 
 #+begin_src go <<Embedded files, Pr. \ref{pr:main}>>=
-	//go:embed rate_config.json
-	var rateConfig []byte
+  //go:embed rate_config.json
+  var rateConfig []byte
 #+end_src
 
 #+begin_export latex
@@ -658,8 +667,8 @@ import (
 
 #+begin_src go <<Types, Pr. \ref{pr:main}>>=
   type RawUrl struct {
-	  Url     string  `json:"url"`
-	  CpuCost float64 `json:"CpuCost"`
+    Url     string  `json:"url"`
+    CpuCost float64 `json:"CpuCost"`
   }
 #+end_src
 
@@ -720,8 +729,8 @@ import (
   for _, rawUrl := range rawUrls {
     urlParts := strings.Split(rawUrl.Url, "/")
     curr := &urlLimits
-		for i := range len(urlParts) {
-			part := urlParts[i]
+    for i := range len(urlParts) {
+      part := urlParts[i]
       idx, found := slices.BinarySearchFunc(
         curr.children,
         part,
@@ -847,7 +856,7 @@ import (
   node := limits
   inTree := true
   for i := 0; i < len(parts) && inTree; i++ {
-  	part := parts[i]
+    part := parts[i]
     var idx int
     idx, inTree = slices.BinarySearchFunc(
       node.children,
@@ -998,11 +1007,11 @@ import (
     ul.mu.Lock()
     userLimiter, ok := ul.ma[ip]
     if !ok {
-	  	userLimiter = new(UserLimiter{
+      userLimiter = new(UserLimiter{
         l: Limiter {usage: 0.0, limit: 50.0},
         t: time.Now(),
       })
-	  	ul.ma[ip] = userLimiter
+      ul.ma[ip] = userLimiter
     }
     ul.mu.Unlock()
 
@@ -1257,7 +1266,7 @@ import (
 #+begin_src go <<Clear queue map periodically, Pr. \ref{pr:main}>>=
   go func() {
     for {
-	    time.Sleep(15 * time.Second)
+      time.Sleep(15 * time.Second)
       q.clearQueue()
     }
   }()
@@ -1337,15 +1346,15 @@ import (
 #+begin_src go <<Clear limiter map periodically, Pr. \ref{pr:main}>>=
   go func(ul *SyncMap) {
     for {
-	    time.Sleep(5 * time.Minute)
-		  ul.mu.Lock()
+      time.Sleep(5 * time.Minute)
+      ul.mu.Lock()
       threshold := time.Now().Add(time.Minute * -5)
-	    for k := range ul.ma {
+      for k := range ul.ma {
         if (ul.ma[k].t.Before(threshold)) {
-	    	  delete(ul.ma, k)
+          delete(ul.ma, k)
         }
-	    }
-		  ul.mu.Unlock()
+      }
+      ul.mu.Unlock()
     }
   }(&userLimiters)
 #+end_src
@@ -1439,10 +1448,10 @@ import (
 #+end_export
 
 #+begin_src go <<Create timeout middleware, Pr. \ref{pr:main}>>=
-	middlewareTimeout := func(next http.Handler, d time.Duration) http.Handler {
-		return http.TimeoutHandler(next, d, "Request timed out. Please compute " +
+  middlewareTimeout := func(next http.Handler, d time.Duration) http.Handler {
+    return http.TimeoutHandler(next, d, "Request timed out. Please compute " +
       "large requests locally.\n")
-	}
+  }
 #+end_src
 
 #+begin_export latex
@@ -1471,10 +1480,10 @@ import (
 #+begin_src go <<Start server, Pr. \ref{pr:main}>>=
   handlerChain :=
     middlewareLogger(
-			middlewareLimiter(
-			  middlewareTimeout(
-					http.DefaultServeMux,
-				  30*time.Second,
+      middlewareLimiter(
+        middlewareTimeout(
+          http.DefaultServeMux,
+          30*time.Second,
     )))
   //<<Determine server address, Pr. \ref{pr:main}>>
   //<<Create server, Pr. \ref{pr:main}>>
