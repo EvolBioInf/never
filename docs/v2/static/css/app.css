@@ -7,7 +7,7 @@
   --get-color: #00aa66;
   color: var(--secondary-color);
   background-color: var(--primary-color);
-  font-family: "Roboto", Arial, sans-serif;
+  font-family: sans-serif, Arial;
   scroll-behavior: smooth;
 }
 
