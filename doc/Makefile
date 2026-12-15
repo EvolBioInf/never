@@ -19,8 +19,8 @@ $(text).pdf: $(text).tex $(SRC1) $(SRC2)
 	dvips $(text) -o -q
 	ps2pdf -dALLOWPSTRANSPARENCY $(text).ps
 publish: $(text).pdf
-	if [ -d ~/WinHome/nextCloud/ ]; then \
-		cp $(text).pdf ~/WinHome/nextCloud/docs/; \
+	if [ -d ~/WinHome/Nextcloud/ ]; then \
+		cp $(text).pdf ~/WinHome/Nextcloud/docs/; \
 	fi
 
 clean:
